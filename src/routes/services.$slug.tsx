@@ -1,11 +1,12 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useRef } from "react";
-import { company, services } from "@/lib/content";
+import { SITE_URL, company, services } from "@/lib/content";
 import { useScrollMotion } from "@/lib/motion";
-import { pageMeta } from "@/lib/seo";
+import { pageMeta, serializeJsonLd } from "@/lib/seo";
 import { PageHero } from "@/components/site/PageHero";
-import { SilkShaderCanvas } from "@/components/site/SilkShaderCanvas";
+import { SilkBackdrop } from "@/components/site/SilkBackdrop";
 import { ArrowUpRight, NIcon, type NIconName } from "@/components/icons/nvidia";
+import { SERVICE_ID_BY_SLUG, ShadedServiceVisual } from "@/components/services/ShadedServiceVisual";
 
 export const Route = createFileRoute("/services/$slug")({
   loader: ({ params }) => {
@@ -26,17 +27,21 @@ export const Route = createFileRoute("/services/$slug")({
       meta: pageMeta(
         `${s.title} — Méntämark Global Consulting UAE`,
         s.plainSummary.slice(0, 160),
+        {
+          image: `${SITE_URL}/images/og/og-services.jpg`,
+          imageAlt: `${s.title} — Méntämark Global Consulting`,
+        },
       ),
       links: [
         {
           rel: "canonical",
-          href: `https://www.mentamark.com/services/${s.slug}`,
+          href: `${SITE_URL}/services/${s.slug}`,
         },
       ],
       scripts: [
         {
           type: "application/ld+json",
-          children: JSON.stringify({
+          children: serializeJsonLd({
             "@context": "https://schema.org",
             "@type": "BreadcrumbList",
             itemListElement: [
@@ -44,26 +49,26 @@ export const Route = createFileRoute("/services/$slug")({
                 "@type": "ListItem",
                 position: 1,
                 name: "Home",
-                item: "https://www.mentamark.com",
+                item: SITE_URL,
               },
               {
                 "@type": "ListItem",
                 position: 2,
                 name: "Services",
-                item: "https://www.mentamark.com/services",
+                item: `${SITE_URL}/services`,
               },
               {
                 "@type": "ListItem",
                 position: 3,
                 name: s.title,
-                item: `https://www.mentamark.com/services/${s.slug}`,
+                item: `${SITE_URL}/services/${s.slug}`,
               },
             ],
           }),
         },
         {
           type: "application/ld+json",
-          children: JSON.stringify({
+          children: serializeJsonLd({
             "@context": "https://schema.org",
             "@type": "Service",
             name: s.title,
@@ -103,9 +108,14 @@ function ServicePage() {
         parent={{ label: "Services", to: "/services" }}
         title={service.title}
         tone="brand"
+        backdrop={
+          SERVICE_ID_BY_SLUG[service.slug] ? (
+            <ShadedServiceVisual serviceId={SERVICE_ID_BY_SLUG[service.slug]!} priority />
+          ) : null
+        }
         facts={[
           {
-            value: String(service.items.length).padStart(2, "0"),
+            value: String(service.items.length),
             label: "Deliverables within this scope",
           },
         ]}
@@ -154,7 +164,7 @@ function ServicePage() {
       {/* Methodology Steps (if present) */}
       {service.steps && (
         <section className="relative overflow-x-clip bg-[#0C1440] py-20 text-white lg:py-24">
-          <SilkShaderCanvas
+          <SilkBackdrop
             variant="dark"
             className="pointer-events-none absolute inset-0 z-0 h-full w-full"
           />
@@ -247,6 +257,7 @@ function ServicePage() {
 
           <Link
             to="/contact"
+            search={{ service: service.slug }}
             className="inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-[4px] bg-[#F5B335] px-6 py-3 font-jakarta text-sm font-semibold text-[#0C1440] transition-colors hover:bg-[#E5A424]"
           >
             Discuss this service

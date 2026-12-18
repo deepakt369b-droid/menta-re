@@ -1,19 +1,13 @@
 import { queryOptions, useQuery } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
+import { getCurrentAdmin } from "@/lib/auth.functions";
 
 export type Role = "super_admin" | "editor";
 
 export const myRolesQuery = queryOptions({
   queryKey: ["my-roles"],
-  queryFn: async () => {
-    const { data: u } = await supabase.auth.getUser();
-    if (!u.user) return [] as Role[];
-    const { data, error } = await supabase
-      .from("user_roles")
-      .select("role")
-      .eq("user_id", u.user.id);
-    if (error) throw error;
-    return (data ?? []).map((r) => r.role as Role);
+  queryFn: async (): Promise<Role[]> => {
+    const { user } = await getCurrentAdmin();
+    return user ? [user.role] : [];
   },
 });
 
@@ -21,19 +15,35 @@ export function useMyRoles() {
   return useQuery(myRolesQuery);
 }
 
-/** Uploads an image to private media storage and returns a long-lived signed URL. */
-export async function uploadMedia(file: File, folder: "posts" | "gallery") {
-  if (!file.type.startsWith("image/")) throw new Error("Only image files are allowed.");
-  if (file.size > 10 * 1024 * 1024) throw new Error("Image must be under 10 MB.");
-  const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
-  const path = `${folder}/${crypto.randomUUID()}.${ext}`;
-  const { error } = await supabase.storage
-    .from("media")
-    .upload(path, file, { contentType: file.type, upsert: false });
-  if (error) throw error;
-  const { data, error: e2 } = await supabase.storage
-    .from("media")
-    .createSignedUrl(path, 60 * 60 * 24 * 365 * 10);
-  if (e2 || !data) throw e2 ?? new Error("Could not create image link");
-  return data.signedUrl;
+/** Uploads an image through the authenticated server upload endpoint. */
+export async function uploadMedia(
+  file: File,
+  folder: "posts" | "gallery" | "team",
+): Promise<{ key: string; url: string }> {
+  const allowed = new Set(["image/jpeg", "image/jpg", "image/png", "image/webp", "image/avif"]);
+  if (file.type && !allowed.has(file.type.toLowerCase())) {
+    throw new Error("Only JPEG, PNG, WebP, and AVIF images are allowed.");
+  }
+  if (file.size > 5 * 1024 * 1024) {
+    throw new Error("Image must be 5 MB or smaller.");
+  }
+
+  const form = new FormData();
+  form.append("file", file);
+  form.append("folder", folder);
+
+  const res = await fetch("/api/admin/upload", {
+    method: "POST",
+    body: form,
+    credentials: "same-origin",
+  });
+  const json = (await res.json().catch(() => null)) as
+    | { ok: true; key: string; url: string }
+    | { ok: false; error?: string }
+    | null;
+
+  if (!res.ok || !json || !json.ok) {
+    throw new Error((json && "error" in json && json.error) || "Could not upload image.");
+  }
+  return { key: json.key, url: json.url };
 }

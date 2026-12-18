@@ -70,7 +70,7 @@ const ENGAGEMENT_STEPS: EngagementStep[] = [
     lead: "Independent testing, validation, and executive reporting that keep your institution permanently inspection-ready.",
     body: "Through risk-based internal audits, AML Agreed-Upon Procedures (AUP) engagements, and independent model validations, we deliver defensible assurance reports to your Board and Audit Committee—verifying sustained effectiveness long after initial implementation.",
     deliverables: [
-      "Independent AML AUP Audits",
+      "AML AUP & Independent Audits",
       "System & Model Validation",
       "Board Assurance Reporting",
     ],
@@ -392,7 +392,7 @@ export function EngagementStackSection() {
       <div className="mx-auto max-w-[1280px] px-6 lg:px-10">
         {/* Top Editorial Header */}
         <div className="mb-14 grid grid-cols-1 items-end gap-8 lg:mb-16 lg:grid-cols-12">
-          <div className="lg:col-span-7">
+          <div className="lg:col-span-7" data-globe-avoid>
             <div className="mb-4 flex items-center gap-3">
               <span className="h-[2px] w-6 shrink-0 bg-[#F5B335]" aria-hidden />
               <p className="font-jakarta text-[11px] font-semibold uppercase tracking-[0.18em] text-[#0C1440]">
@@ -406,7 +406,7 @@ export function EngagementStackSection() {
           </div>
 
           <div className="lg:col-span-5">
-            <p className="font-jakarta text-[15px] leading-relaxed text-[#334155]">
+            <p data-globe-avoid className="font-jakarta text-[15px] leading-relaxed text-[#334155]">
               Senior-led from kick-off to regulatory closure. Every UAE AML/CFT, risk advisory, and
               audit mandate is executed directly by former examiners and certified practitioners.
             </p>
@@ -492,7 +492,7 @@ export function EngagementStackSection() {
                         type="button"
                         onClick={() => setExpandedSlug(isExpanded ? null : step.slug)}
                         aria-expanded={isExpanded}
-                        className="mt-2 font-jakarta text-xs font-semibold text-[#1E2A68] underline decoration-[#F5B335] underline-offset-4 sm:hidden"
+                        className="mt-1 inline-flex min-h-[44px] items-center py-2 font-jakarta text-xs font-semibold text-[#1E2A68] underline decoration-[#F5B335] underline-offset-4 sm:hidden"
                       >
                         {isExpanded ? "Show less" : "Read details"}
                       </button>

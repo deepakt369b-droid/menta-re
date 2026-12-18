@@ -1,17 +1,16 @@
 import { Link } from "@tanstack/react-router";
 import { company } from "@/lib/content";
-import { MinimalHeroShader } from "./MinimalHeroShader";
+import { SilkBackdrop } from "./SilkBackdrop";
 
 const COMPANY_LINKS = [
   { label: "Home", to: "/" },
   { label: "About", to: "/about" },
   { label: "Services", to: "/services" },
-  { label: "Regulatory landscape", to: "/regulatory-landscape" },
+  { label: "Regulators", to: "/uae-regulators" },
   { label: "Insights", to: "/insights" },
   { label: "Gallery", to: "/gallery" },
   { label: "Contact", to: "/contact" },
-  { label: "Privacy policy", to: "/privacy" },
-];
+] as const;
 
 /* Minimal brand glyphs (24×24, currentColor) — no icon dependency. */
 function LinkedInIcon() {
@@ -61,12 +60,34 @@ const SOCIAL_ICONS = {
   youtube: <YouTubeIcon />,
 } as const;
 
-export function SiteFooter() {
-  // Profiles live in content.ts (placeholder "#" links until real URLs exist).
-  const socials = company.socials;
+export type FooterSocialSettings = {
+  social_linkedin?: string | null;
+  social_x?: string | null;
+  social_instagram?: string | null;
+  social_youtube?: string | null;
+} | null;
+
+function isValidSocialHref(href: string | null | undefined): href is string {
+  return typeof href === "string" && href.trim().startsWith("https://");
+}
+
+export function SiteFooter({ settings }: { settings?: FooterSocialSettings } = {}) {
+  const cmsByIcon: Record<"linkedin" | "x" | "instagram" | "youtube", string | null | undefined> = {
+    linkedin: settings?.social_linkedin,
+    x: settings?.social_x,
+    instagram: settings?.social_instagram,
+    youtube: settings?.social_youtube,
+  };
+  const socials = company.socials
+    .map((s) => ({
+      ...s,
+      href: isValidSocialHref(cmsByIcon[s.icon]) ? cmsByIcon[s.icon]! : s.href,
+    }))
+    .filter((s) => isValidSocialHref(s.href));
+
   return (
     <footer className="relative overflow-hidden bg-[#0A0E26] text-ink-foreground">
-      <MinimalHeroShader />
+      <SilkBackdrop variant="dark" className="pointer-events-none absolute inset-0 z-0 h-full w-full" />
       {/* Legibility scrim — light enough that the gradient visibly breathes */}
       <div
         aria-hidden
@@ -87,7 +108,7 @@ export function SiteFooter() {
         }}
       />
 
-      <div className="container-x relative z-10 py-s6 lg:py-s7">
+      <div className="container-x relative z-10 pb-s4 pt-s6 lg:pb-s5 lg:pt-s7">
         {/* Tagline + socials stacked above the single CTA */}
         <div className="grid gap-8 lg:grid-cols-12 lg:items-end">
           <p className="display max-w-md text-2xl leading-snug lg:col-span-7 lg:text-3xl">
@@ -115,16 +136,16 @@ export function SiteFooter() {
           </div>
         </div>
 
-        {/* Link columns — Services live in the header nav, not repeated here */}
+        {/* Link columns */}
         <div className="mt-s5 grid gap-10 sm:grid-cols-2 lg:mt-s6 lg:grid-cols-12 lg:gap-12">
           <nav className="lg:col-span-7" aria-label="Company">
-            <p className="mb-5 text-sm text-ink-muted">Company</p>
-            <ul className="grid grid-cols-2 gap-x-8 gap-y-3 text-sm">
+            <p className="mb-3 text-sm text-ink-muted">Company</p>
+            <ul className="grid grid-cols-2 gap-x-8 gap-y-0.5 text-sm">
               {COMPANY_LINKS.map((l) => (
                 <li key={l.to}>
                   <Link
                     to={l.to}
-                    className="link-underline text-ink-muted hover:text-ink-foreground"
+                    className="link-underline inline-flex min-h-[44px] items-center text-ink-muted hover:text-ink-foreground"
                   >
                     {l.label}
                   </Link>
@@ -133,25 +154,35 @@ export function SiteFooter() {
             </ul>
           </nav>
           <div className="lg:col-span-5">
-            <p className="mb-5 text-sm text-ink-muted">Direct contact</p>
-            <address className="space-y-3 text-sm not-italic leading-relaxed text-ink-muted">
+            <p className="mb-3 text-sm text-ink-muted">Direct contact</p>
+            <address className="space-y-0.5 text-sm not-italic leading-relaxed text-ink-muted">
               <p>
                 <a
-                  className="link-underline hover:text-ink-foreground"
+                  className="link-underline inline-flex min-h-[44px] items-center hover:text-ink-foreground"
                   href={`mailto:${company.email}`}
                 >
                   {company.email}
                 </a>
               </p>
+              {company.phones.map((p) => (
+                <p key={p.href}>
+                  <a
+                    className="link-underline inline-flex min-h-[44px] items-center hover:text-ink-foreground"
+                    href={`tel:${p.href}`}
+                  >
+                    {p.label}
+                  </a>
+                </p>
+              ))}
+              <p className="py-2">{company.location}</p>
               <p>
                 <a
-                  className="link-underline hover:text-ink-foreground"
-                  href={`tel:${company.phoneHref}`}
+                  className="link-underline inline-flex min-h-[44px] items-center hover:text-ink-foreground"
+                  href={company.url}
                 >
-                  {company.phone}
+                  mentamark.com
                 </a>
               </p>
-              <p>{company.location}</p>
             </address>
           </div>
         </div>
@@ -165,22 +196,48 @@ export function SiteFooter() {
         </p>
       </div>
 
-      {/* Legal bar — one compact line */}
-      <div className="container-x relative z-10 flex flex-col gap-2 py-6 text-xs text-ink-muted sm:flex-row sm:items-center sm:justify-between">
-        <p>
-          © {new Date().getFullYear()} {company.name}. All rights reserved.
-        </p>
-        <p>
-          Powered by{" "}
-          <a
-            href="https://algoplusit.com/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="link-underline text-ink-muted hover:text-signal"
-          >
-            www.algoplusit.com
-          </a>
-        </p>
+      {/* Slim hairline-bordered bottom legal bar — includes mobile clearance above fixed bottom FABs */}
+      <div className="container-x relative z-10 border-t border-white/10 pb-24 pt-5 text-xs text-ink-muted sm:pb-7">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <p>
+            © {new Date().getFullYear()} {company.name}. All rights reserved.
+          </p>
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
+            <button
+              type="button"
+              onClick={() => {
+                const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+                window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+              }}
+              className="link-underline inline-flex min-h-[44px] items-center text-ink-muted transition-colors hover:text-[#F5B335] md:hidden"
+            >
+              Back to top
+            </button>
+            <Link
+              to="/privacy"
+              className="link-underline inline-flex min-h-[44px] items-center text-ink-muted transition-colors hover:text-[#F5B335]"
+            >
+              Privacy Policy
+            </Link>
+            <Link
+              to="/terms"
+              className="link-underline inline-flex min-h-[44px] items-center text-ink-muted transition-colors hover:text-[#F5B335]"
+            >
+              Terms &amp; Conditions
+            </Link>
+            <span className="inline-flex items-center gap-1 text-ink-muted/80">
+              <span>Powered by</span>
+              <a
+                href="https://algoplusit.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="link-underline inline-flex min-h-[44px] items-center text-ink-muted hover:text-[#F5B335]"
+              >
+                www.algoplusit.com
+              </a>
+            </span>
+          </div>
+        </div>
       </div>
     </footer>
   );

@@ -9,18 +9,18 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import type { ReactNode } from "react";
 
 import appCss from "../styles.css?url";
-import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Toaster } from "@/components/ui/sonner";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { BackToTop } from "@/components/site/BackToTop";
 import { WhatsAppButton } from "@/components/site/WhatsAppButton";
 import { Tracking } from "@/components/site/Tracking";
-import { getSiteSettings } from "@/lib/public.functions";
+import { getSiteSettings, type PublicSettings } from "@/lib/public.functions";
 import { orgJsonLd } from "@/lib/content";
+import { serializeJsonLd } from "@/lib/seo";
 import { VERIFY_RE } from "@/lib/validation";
 import { useLenis } from "@/lib/motion";
 
@@ -44,9 +44,6 @@ function NotFoundComponent() {
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
   const router = useRouter();
-  useEffect(() => {
-    reportLovableError(error, { boundary: "tanstack_root_error_component" });
-  }, [error]);
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
@@ -86,7 +83,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         gcTime: 30 * 60 * 1000,
       });
       return { settings };
-    } catch {
+    } catch (err) {
+      console.error("[root] Failed to load site settings:", err);
       return { settings: null };
     }
   },
@@ -101,7 +99,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         content: s?.site_description ?? "UAE regulatory compliance and risk advisory.",
       },
       { name: "author", content: "Méntämark Global Consulting FZC LLC" },
-      { name: "theme-color", content: "#000000" },
+      { name: "theme-color", content: "#0C1440" },
       { property: "og:site_name", content: "Méntämark Global Consulting" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -121,11 +119,23 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           href: "/fonts/playfair-display-normal.woff2",
           crossOrigin: "anonymous",
         },
-        // All fonts are self-hosted (public/fonts, @font-face in styles.css) — zero
-        // third-party font requests or render-blocking external CSS.
+        {
+          rel: "preload",
+          as: "font",
+          type: "font/woff2",
+          href: "/fonts/playfair-display-italic.woff2",
+          crossOrigin: "anonymous",
+        },
+        {
+          rel: "preload",
+          as: "font",
+          type: "font/woff2",
+          href: "/fonts/plus-jakarta-sans-normal.woff2",
+          crossOrigin: "anonymous",
+        },
         { rel: "stylesheet", href: appCss },
       ],
-      scripts: [{ type: "application/ld+json", children: JSON.stringify(orgJsonLd) }],
+      scripts: [{ type: "application/ld+json", children: serializeJsonLd(orgJsonLd) }],
     };
   },
   shellComponent: RootShell,
@@ -134,10 +144,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   errorComponent: ErrorComponent,
 });
 
-// Strip extension-injected attributes (e.g. Bing's bis_skin_checked) before
-// React hydrates, so the DOM matches the server HTML and no false
-// hydration-mismatch warnings are logged. The observer disconnects shortly
-// after load — extensions only mutate during initial page setup.
 const STRIP_EXTENSION_ATTRS = `(function () {
   var ATTRS = ["bis_skin_checked", "bis_register", "data-isms coding", "js_stat_page_id"];
   function strip() {
@@ -157,9 +163,6 @@ const STRIP_EXTENSION_ATTRS = `(function () {
 })();`;
 
 function RootShell({ children }: { children: ReactNode }) {
-  // suppressHydrationWarning: browser extensions mutate html/body in the DOM
-  // and would raise false hydration errors; the inline script above strips
-  // the injected attributes from every element before hydration compares.
   return (
     <html lang="en-AE" suppressHydrationWarning>
       <head>
@@ -174,7 +177,13 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
-function PublicChrome({ children }: { children: ReactNode }) {
+function PublicChrome({
+  children,
+  settings,
+}: {
+  children: ReactNode;
+  settings: PublicSettings | null;
+}) {
   useLenis();
   return (
     <>
@@ -186,7 +195,7 @@ function PublicChrome({ children }: { children: ReactNode }) {
       </a>
       <SiteHeader />
       <main id="main">{children}</main>
-      <SiteFooter />
+      <SiteFooter settings={settings} />
       <BackToTop />
       <WhatsAppButton />
     </>
@@ -196,41 +205,15 @@ function PublicChrome({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const settings = Route.useLoaderData()?.settings ?? null;
-  const router = useRouter();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const isApp = pathname.startsWith("/admin") || pathname.startsWith("/auth");
-
-  useEffect(() => {
-    const hasStoredSession =
-      typeof window !== "undefined" &&
-      Object.keys(window.localStorage).some((k) => k.startsWith("sb-"));
-    if (!isApp && !hasStoredSession) return;
-
-    let cancelled = false;
-    let unsubscribe: (() => void) | undefined;
-
-    void import("@/integrations/supabase/client").then(({ supabase }) => {
-      if (cancelled) return;
-      const { data } = supabase.auth.onAuthStateChange((event) => {
-        if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
-        router.invalidate();
-        if (event !== "SIGNED_OUT") queryClient.invalidateQueries();
-      });
-      unsubscribe = () => data.subscription.unsubscribe();
-    });
-
-    return () => {
-      cancelled = true;
-      unsubscribe?.();
-    };
-  }, [router, queryClient, isApp]);
 
   return (
     <QueryClientProvider client={queryClient}>
       {isApp ? (
         <Outlet />
       ) : (
-        <PublicChrome>
+        <PublicChrome settings={settings}>
           <Outlet />
         </PublicChrome>
       )}

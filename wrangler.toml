@@ -7,5 +7,16 @@ compatibility_flags = ["nodejs_compat"]
 # Build command: npm run build (default preset: cloudflare-pages)
 # Homedroid staging: NITRO_PRESET=node-server npm run build -> .output/
 
+[[d1_databases]]
+binding = "DB"
+database_name = "mentamark-db"
+database_id = "REPLACE_WITH_CLOUDFLARE_D1_DATABASE_ID"
+migrations_dir = "drizzle/migrations_sqlite"
+
+# Optional native R2 bucket binding for Cloudflare Workers/Pages media storage:
+# [[r2_buckets]]
+# binding = "MEDIA_BUCKET"
+# bucket_name = "mentamark-media"
+
 [[observability.enable_logs]]
 service = "mentamark"

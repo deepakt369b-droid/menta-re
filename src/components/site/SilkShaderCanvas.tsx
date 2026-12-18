@@ -1,8 +1,19 @@
 import { useEffect, useRef } from "react";
+import {
+  acquireWebglSlot,
+  releaseWebglSlot,
+  subscribeWebglSlots,
+} from "@/lib/webgl-slots";
 
 interface SilkShaderCanvasProps {
   variant: "light" | "dark";
   className?: string;
+  /** Gate WebGL creation to desktop viewports (>= 1024px) while preserving CSS fallback on mobile. */
+  desktopOnly?: boolean;
+  /** Optional WebGL slot id for <= 2 active-context budgeting across the page. */
+  slotId?: string;
+  /** Slot priority (higher wins when > 2 WebGL contexts compete). */
+  slotPriority?: number;
 }
 
 const VERT_SRC = `
@@ -39,9 +50,9 @@ float fbm(vec2 p) {
   float v = 0.0;
   float a = 0.5;
   mat2 rot = mat2(0.8, 0.6, -0.6, 0.8);
-  for (int i = 0; i < 4; i++) {
+  for (int i = 0; i < 3; i++) {
     v += a * noise(p);
-    p = rot * p * 2.02;
+    p = rot * p * 1.95;
     a *= 0.5;
   }
   return v;
@@ -49,71 +60,67 @@ float fbm(vec2 p) {
 
 void main() {
   vec2 uv = gl_FragCoord.xy / max(uResolution.xy, vec2(1.0));
-  vec2 p = uv * vec2(uResolution.x / max(uResolution.y, 1.0), 1.0);
+  float aspect = uResolution.x / max(uResolution.y, 1.0);
+  vec2 p = uv * vec2(aspect, 1.0);
 
-  vec2 mouseOffset = (uMouse - 0.5) * 0.14;
-  float t = uTime * 0.14;
+  vec2 mouseOffset = (uMouse - 0.5) * 0.08;
+  float t = uTime * 0.11;
 
-  // Domain-warped silk waves
-  vec2 q = vec2(
-    fbm(p * 1.45 + vec2(t * 0.6, -t * 0.4) + mouseOffset),
-    fbm(p * 1.45 + vec2(5.2, 1.3) + vec2(-t * 0.5, t * 0.35))
-  );
-  vec2 r = vec2(
-    fbm(p * 1.7 + 2.1 * q + vec2(1.7, 9.2) + t * 0.25),
-    fbm(p * 1.7 + 2.1 * q + vec2(8.3, 2.8) - t * 0.2)
-  );
-  float silk = fbm(p * 1.35 + 1.85 * r);
-  float fold = 0.5 + 0.5 * sin(silk * 6.2831 + p.x * 1.4 - p.y * 1.1 + t);
+  // Anisotropic diagonal ribbon coordinates avoid turbulent cumulus smoke blobs
+  vec2 rotP = mat2(0.84, -0.54, 0.54, 0.84) * p + mouseOffset;
+  vec2 silkCoord = rotP * vec2(0.42, 1.45);
+
+  float flowA = fbm(silkCoord + vec2(t * 0.35, -t * 0.18));
+  float flowB = fbm(silkCoord * 1.3 + vec2(flowA * 0.85, -t * 0.14) + vec2(3.4, 1.7));
+
+  float wave = sin(silkCoord.y * 3.1 + flowA * 3.6 + flowB * 1.8 - t * 0.9);
+  float satinFold = smoothstep(-1.0, 1.0, wave);
+  float crest = pow(smoothstep(0.0, 1.0, 0.5 + 0.5 * wave), 1.7);
 
   if (uVariant < 0.5) {
-    // Light variant: pearl alabaster -> cool silver-periwinkle -> soft slate-indigo
-    vec3 pearl = vec3(0.973, 0.980, 0.988);       // #F8FAFC
-    vec3 periwinkle = vec3(0.863, 0.890, 0.949);  // #DCE3F2
-    vec3 slateIndigo = vec3(0.780, 0.824, 0.914); // #C7D2E9
-    vec3 gold = vec3(0.961, 0.702, 0.208);        // #F5B335
+    // Porcelain-to-sapphire-ice satin silk (replaces flat grey blotches)
+    vec3 porcelain = vec3(1.000, 1.000, 1.000);   // #FFFFFF crest
+    vec3 pearl     = vec3(0.953, 0.969, 0.996);   // #F3F7FE body
+    vec3 iceBlue   = vec3(0.867, 0.906, 0.980);   // #DDE7FA cool silk fold
+    vec3 mistFold  = vec3(0.796, 0.851, 0.965);   // #CBD9F6 sculpted trough
+    vec3 ivoryWarm = vec3(0.996, 0.969, 0.906);   // #FEF7E7 subtle warm rim light
 
-    vec3 col = mix(pearl, periwinkle, smoothstep(0.2, 0.8, silk));
-    col = mix(col, slateIndigo, smoothstep(0.45, 0.95, fold) * 0.55);
+    vec3 col = mix(mistFold, iceBlue, smoothstep(0.08, 0.62, satinFold));
+    col = mix(col, pearl, smoothstep(0.32, 0.88, flowB * 0.55 + satinFold * 0.55));
+    col = mix(col, porcelain, clamp(crest * 0.72, 0.0, 0.72));
 
-    // Subtle diagonal champagne-gold ribbon from upper-right to lower-left (<= 16%)
-    float diag = 1.0 - abs((uv.x + uv.y) - 1.05);
-    float ribbon = smoothstep(0.45, 0.95, diag) * smoothstep(0.35, 0.85, silk);
-    col = mix(col, gold, clamp(ribbon * 0.14, 0.0, 0.16));
+    float sunCorner = smoothstep(0.35, 1.0, uv.x * 0.65 + uv.y * 0.55) * crest;
+    col = mix(col, ivoryWarm, sunCorner * 0.36);
 
     gl_FragColor = vec4(col, 1.0);
   } else {
-    // Dark variant: midnight navy -> royal navy -> luminous royal indigo + upper-right gold caustic
-    vec3 midnight = vec3(0.047, 0.078, 0.251);    // #0C1440
-    vec3 royalNavy = vec3(0.118, 0.165, 0.408);   // #1E2A68
-    vec3 royalIndigo = vec3(0.243, 0.329, 0.784); // #3E54C8
-    vec3 gold = vec3(0.961, 0.702, 0.208);        // #F5B335
+    // Abyssal midnight-to-sapphire silk (eliminates muddy blue+yellow brown smoke)
+    vec3 abyss     = vec3(0.035, 0.055, 0.180);   // #090E2E deep obsidian base
+    vec3 midnight  = vec3(0.055, 0.086, 0.278);   // #0E1647 royal base
+    vec3 sapphire  = vec3(0.110, 0.173, 0.471);   // #1C2C78 satin body
+    vec3 silkSheen = vec3(0.196, 0.294, 0.710);   // #324BB5 luminous fold
+    vec3 iceRim    = vec3(0.365, 0.486, 0.890);   // #5D7CE3 cool specular crest
 
-    vec3 col = mix(midnight, royalNavy, smoothstep(0.2, 0.85, silk));
-    col = mix(col, royalIndigo, smoothstep(0.55, 0.95, fold) * 0.55);
+    float rightSwept = smoothstep(0.08, 0.95, uv.x * 0.78 + uv.y * 0.36);
 
-    // Upper-right gold caustic silk highlight, keeping lower-left deep for >= 7:1 contrast
-    float upperRightMask = smoothstep(0.15, 0.95, uv.x * 0.65 + uv.y * 0.65);
-    float caustic = pow(smoothstep(0.48, 0.96, fold * silk * 1.45), 1.6) * upperRightMask;
-    col = mix(col, gold, clamp(caustic * 0.42, 0.0, 0.42));
+    vec3 col = mix(abyss, midnight, smoothstep(0.12, 0.78, satinFold));
+    col = mix(col, sapphire, satinFold * rightSwept * 0.82);
+    col = mix(col, silkSheen, crest * rightSwept * 0.68);
+    col = mix(col, iceRim, pow(crest, 2.0) * smoothstep(0.45, 1.0, uv.x) * 0.26);
+
+    float rimHighlight = pow(crest, 3.0) * smoothstep(0.55, 1.0, uv.x) * smoothstep(0.45, 1.0, uv.y);
+    col += vec3(0.96, 0.78, 0.42) * (rimHighlight * 0.055);
 
     gl_FragColor = vec4(col, 1.0);
   }
 }
 `;
 
-/**
- * Perf budget. The silk field is low-frequency noise, so rendering it into a
- * smaller backbuffer and letting CSS upscale it is visually indistinguishable
- * while cutting GPU fill cost by 4–30× (full-section canvases reached ~6.5 MP
- * at 60 fps, starving the compositor and freezing scroll).
- */
-const MAX_RENDER_PIXELS_DESKTOP = 240_000;
-const MAX_RENDER_PIXELS_MOBILE = 120_000;
-const MAX_RENDER_SCALE = 0.75;
-const FRAME_INTERVAL_MS = 1000 / 24;
-const BOOT_ROOT_MARGIN = "1200px 0px";
-const IDLE_BOOT_TIMEOUT_MS = 4000;
+const MAX_RENDER_PIXELS_DESKTOP = 580_000;
+const MAX_RENDER_PIXELS_MOBILE = 140_000;
+const MAX_RENDER_SCALE = 1.0;
+const FRAME_INTERVAL_MS = 1000 / 30;
+const BOOT_ROOT_MARGIN = "200px 0px";
 
 function renderScaleFor(cssWidth: number, cssHeight: number): number {
   const maxPixels =
@@ -124,40 +131,69 @@ function renderScaleFor(cssWidth: number, cssHeight: number): number {
   return Math.min(MAX_RENDER_SCALE, Math.sqrt(maxPixels / area));
 }
 
-function whenIdle(cb: () => void): () => void {
-  if (typeof window.requestIdleCallback === "function") {
-    const id = window.requestIdleCallback(cb, { timeout: IDLE_BOOT_TIMEOUT_MS });
-    return () => window.cancelIdleCallback(id);
-  }
-  const id = window.setTimeout(cb, 60);
-  return () => window.clearTimeout(id);
-}
-
-export function SilkShaderCanvas({ variant, className = "" }: SilkShaderCanvasProps) {
+export function SilkShaderCanvas({
+  variant,
+  className = "",
+  desktopOnly = false,
+  slotId,
+  slotPriority = 50,
+}: SilkShaderCanvasProps) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     const container = containerRef.current;
-    const canvas = canvasRef.current;
-    if (!container || !canvas) return;
+    if (!container) return;
 
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reducedMotion) return;
-    let cancelIdle = () => {};
+    const mqReduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const mqDesktop = window.matchMedia("(min-width: 1024px)");
 
     let disposed = false;
+    let glUnsupported = false;
+    let inViewport = typeof IntersectionObserver === "undefined";
     let cleanupGl: (() => void) | null = null;
 
+    const teardownGl = () => {
+      if (!cleanupGl) return;
+      const fn = cleanupGl;
+      cleanupGl = null;
+      fn();
+      if (slotId) releaseWebglSlot(slotId);
+    };
+
     const initWebGL = () => {
-      if (disposed || cleanupGl) return;
+      if (disposed || glUnsupported || cleanupGl) return;
+      if (mqReduced.matches || (desktopOnly && !mqDesktop.matches)) return;
+      if (slotId && !acquireWebglSlot(slotId, slotPriority, teardownGl)) {
+        return;
+      }
+
+      const canvas = document.createElement("canvas");
+      canvas.className = "block h-full w-full";
+      canvas.style.opacity = "0";
+      canvas.style.transition = "opacity 300ms ease-out";
+      container.appendChild(canvas);
 
       const gl = canvas.getContext("webgl", {
         alpha: false,
         antialias: false,
         powerPreference: "low-power",
       });
-      if (!gl) return;
+      if (!gl) {
+        glUnsupported = true;
+        canvas.remove();
+        if (slotId) releaseWebglSlot(slotId);
+        return;
+      }
+
+      let program: WebGLProgram | null = null;
+      let buffer: WebGLBuffer | null = null;
+      let vert: WebGLShader | null = null;
+      let frag: WebGLShader | null = null;
+      let aPos = -1;
+      let uResolution: WebGLUniformLocation | null = null;
+      let uTime: WebGLUniformLocation | null = null;
+      let uMouse: WebGLUniformLocation | null = null;
+      let uVariant: WebGLUniformLocation | null = null;
 
       const compileShader = (type: number, source: string) => {
         const shader = gl.createShader(type);
@@ -171,99 +207,69 @@ export function SilkShaderCanvas({ variant, className = "" }: SilkShaderCanvasPr
         return shader;
       };
 
-      const vert = compileShader(gl.VERTEX_SHADER, VERT_SRC);
-      const frag = compileShader(gl.FRAGMENT_SHADER, FRAG_SRC);
-      if (!vert || !frag) {
-        if (vert) gl.deleteShader(vert);
-        if (frag) gl.deleteShader(frag);
-        return;
-      }
-
-      const program = gl.createProgram();
-      if (!program) {
-        gl.deleteShader(vert);
-        gl.deleteShader(frag);
-        return;
-      }
-
-      gl.attachShader(program, vert);
-      gl.attachShader(program, frag);
-      gl.linkProgram(program);
-
-      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-        gl.deleteProgram(program);
-        gl.deleteShader(vert);
-        gl.deleteShader(frag);
-        return;
-      }
-
-      const buffer = gl.createBuffer();
-      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-      gl.bufferData(
-        gl.ARRAY_BUFFER,
-        new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]),
-        gl.STATIC_DRAW,
-      );
-
-      const aPos = gl.getAttribLocation(program, "aPos");
-      const uResolution = gl.getUniformLocation(program, "uResolution");
-      const uTime = gl.getUniformLocation(program, "uTime");
-      const uMouse = gl.getUniformLocation(program, "uMouse");
-      const uVariant = gl.getUniformLocation(program, "uVariant");
-
-      let width = 0;
-      let height = 0;
-      const resize = () => {
-        const rect = container.getBoundingClientRect();
-        const scale = renderScaleFor(rect.width, rect.height);
-        width = Math.max(1, Math.floor(rect.width * scale));
-        height = Math.max(1, Math.floor(rect.height * scale));
-        if (canvas.width !== width || canvas.height !== height) {
-          canvas.width = width;
-          canvas.height = height;
+      const buildResources = () => {
+        vert = compileShader(gl.VERTEX_SHADER, VERT_SRC);
+        frag = compileShader(gl.FRAGMENT_SHADER, FRAG_SRC);
+        if (!vert || !frag) {
+          if (vert) gl.deleteShader(vert);
+          if (frag) gl.deleteShader(frag);
+          return false;
         }
-        gl.viewport(0, 0, width, height);
+        program = gl.createProgram();
+        if (!program) {
+          gl.deleteShader(vert);
+          gl.deleteShader(frag);
+          return false;
+        }
+        gl.attachShader(program, vert);
+        gl.attachShader(program, frag);
+        gl.linkProgram(program);
+        if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+          gl.deleteProgram(program);
+          gl.deleteShader(vert);
+          gl.deleteShader(frag);
+          program = null;
+          return false;
+        }
+        buffer = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+        gl.bufferData(
+          gl.ARRAY_BUFFER,
+          new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]),
+          gl.STATIC_DRAW,
+        );
+        aPos = gl.getAttribLocation(program, "aPos");
+        uResolution = gl.getUniformLocation(program, "uResolution");
+        uTime = gl.getUniformLocation(program, "uTime");
+        uMouse = gl.getUniformLocation(program, "uMouse");
+        uVariant = gl.getUniformLocation(program, "uVariant");
+        return true;
       };
 
-      resize();
-
-      let ro: ResizeObserver | null = null;
-      if (typeof ResizeObserver !== "undefined") {
-        ro = new ResizeObserver(resize);
-        ro.observe(container);
+      if (!buildResources()) {
+        canvas.remove();
+        if (slotId) releaseWebglSlot(slotId);
+        return;
       }
 
       let targetMouseX = 0.5;
       let targetMouseY = 0.5;
       let mouseX = 0.5;
       let mouseY = 0.5;
-
-      const onPointerMove = (e: PointerEvent) => {
-        const rect = container.getBoundingClientRect();
-        if (rect.width <= 0 || rect.height <= 0) return;
-        targetMouseX = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
-        targetMouseY = Math.min(1, Math.max(0, 1 - (e.clientY - rect.top) / rect.height));
-      };
-
-      window.addEventListener("pointermove", onPointerMove, { passive: true });
-
+      let width = 0;
+      let height = 0;
       let isVisible = true;
+      let contextLost = false;
       let rafId = 0;
       const startTime = performance.now();
       let lastDraw = -Infinity;
 
-      const render = (now: number) => {
-        rafId = 0;
-        if (!isVisible || disposed) return;
-        if (now - lastDraw < FRAME_INTERVAL_MS) {
-          rafId = window.requestAnimationFrame(render);
-          return;
-        }
-        lastDraw = now;
-
+      const drawFrame = (now: number) => {
+        if (disposed || contextLost || !program || !buffer || width <= 0 || height <= 0) return;
         mouseX += (targetMouseX - mouseX) * 0.05;
         mouseY += (targetMouseY - mouseY) * 0.05;
 
+        gl.viewport(0, 0, width, height);
         gl.useProgram(program);
         gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
         gl.enableVertexAttribArray(aPos);
@@ -275,15 +281,84 @@ export function SilkShaderCanvas({ variant, className = "" }: SilkShaderCanvasPr
         gl.uniform1f(uVariant, variant === "dark" ? 1.0 : 0.0);
 
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        canvas.style.opacity = "1";
+      };
+
+      const resize = () => {
+        const rect = container.getBoundingClientRect();
+        const scale = renderScaleFor(rect.width, rect.height);
+        const nextWidth = Math.max(1, Math.floor(rect.width * scale));
+        const nextHeight = Math.max(1, Math.floor(rect.height * scale));
+        if (nextWidth === width && nextHeight === height) return;
+        width = nextWidth;
+        height = nextHeight;
+        if (canvas.width !== width || canvas.height !== height) {
+          canvas.width = width;
+          canvas.height = height;
+        }
+        drawFrame(performance.now());
+      };
+
+      resize();
+
+      const onContextLost = (e: Event) => {
+        e.preventDefault();
+        contextLost = true;
+        if (rafId) {
+          window.cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+        canvas.style.opacity = "0";
+      };
+
+      const onContextRestored = () => {
+        contextLost = false;
+        if (buildResources()) {
+          drawFrame(performance.now());
+          if (isVisible && !rafId) {
+            rafId = window.requestAnimationFrame(render);
+          }
+        }
+      };
+
+      canvas.addEventListener("webglcontextlost", onContextLost);
+      canvas.addEventListener("webglcontextrestored", onContextRestored);
+
+      let ro: ResizeObserver | null = null;
+      if (typeof ResizeObserver !== "undefined") {
+        ro = new ResizeObserver(resize);
+        ro.observe(container);
+      }
+
+      const onPointerMove = (e: PointerEvent) => {
+        const rect = container.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+        targetMouseX = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+        targetMouseY = Math.min(1, Math.max(0, 1 - (e.clientY - rect.top) / rect.height));
+      };
+
+      window.addEventListener("pointermove", onPointerMove, { passive: true });
+
+      const render = (now: number) => {
+        rafId = 0;
+        if (!isVisible || disposed || contextLost) return;
+        if (now - lastDraw < FRAME_INTERVAL_MS) {
+          rafId = window.requestAnimationFrame(render);
+          return;
+        }
+        lastDraw = now;
+        drawFrame(now);
         rafId = window.requestAnimationFrame(render);
       };
 
+      let visObserver: IntersectionObserver | null = null;
       if (typeof IntersectionObserver !== "undefined") {
-        const visObserver = new IntersectionObserver(
+        visObserver = new IntersectionObserver(
           (entries) => {
             for (const entry of entries) {
               isVisible = entry.isIntersecting;
-              if (isVisible && !rafId) {
+              if (isVisible && !rafId && !contextLost) {
+                drawFrame(performance.now());
                 rafId = window.requestAnimationFrame(render);
               } else if (!isVisible && rafId) {
                 window.cancelAnimationFrame(rafId);
@@ -291,50 +366,66 @@ export function SilkShaderCanvas({ variant, className = "" }: SilkShaderCanvasPr
               }
             }
           },
-          { threshold: 0.05 },
+          { threshold: 0.01 },
         );
         visObserver.observe(container);
-        rafId = window.requestAnimationFrame(render);
+      }
 
-        cleanupGl = () => {
-          if (rafId) window.cancelAnimationFrame(rafId);
-          visObserver.disconnect();
-          ro?.disconnect();
-          window.removeEventListener("pointermove", onPointerMove);
-          if (buffer) gl.deleteBuffer(buffer);
-          gl.deleteProgram(program);
-          gl.deleteShader(vert);
-          gl.deleteShader(frag);
-          gl.getExtension("WEBGL_lose_context")?.loseContext();
-        };
-      } else {
-        cleanupGl = () => {
-          ro?.disconnect();
-          window.removeEventListener("pointermove", onPointerMove);
-          if (buffer) gl.deleteBuffer(buffer);
-          gl.deleteProgram(program);
-          gl.deleteShader(vert);
-          gl.deleteShader(frag);
-        };
+      rafId = window.requestAnimationFrame(render);
+
+      cleanupGl = () => {
+        if (rafId) window.cancelAnimationFrame(rafId);
+        visObserver?.disconnect();
+        ro?.disconnect();
+        canvas.removeEventListener("webglcontextlost", onContextLost);
+        canvas.removeEventListener("webglcontextrestored", onContextRestored);
+        window.removeEventListener("pointermove", onPointerMove);
+        if (buffer) gl.deleteBuffer(buffer);
+        if (program) gl.deleteProgram(program);
+        if (vert) gl.deleteShader(vert);
+        if (frag) gl.deleteShader(frag);
+        gl.getExtension("WEBGL_lose_context")?.loseContext();
+        canvas.remove();
+      };
+    };
+
+    const unsubSlot = slotId
+      ? subscribeWebglSlots(() => {
+          if (!disposed && inViewport && !cleanupGl) {
+            initWebGL();
+          }
+        })
+      : () => {};
+
+    const onMediaChange = () => {
+      if (mqReduced.matches || (desktopOnly && !mqDesktop.matches)) {
+        teardownGl();
+      } else if (inViewport && !cleanupGl) {
+        initWebGL();
       }
     };
+    mqReduced.addEventListener("change", onMediaChange);
+    mqDesktop.addEventListener("change", onMediaChange);
 
     if (typeof IntersectionObserver === "undefined") {
       initWebGL();
       return () => {
         disposed = true;
-        cleanupGl?.();
+        unsubSlot();
+        mqReduced.removeEventListener("change", onMediaChange);
+        mqDesktop.removeEventListener("change", onMediaChange);
+        teardownGl();
       };
     }
 
     const bootObserver = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          if (entry.isIntersecting) {
-            bootObserver.disconnect();
-            cancelIdle();
+          inViewport = entry.isIntersecting;
+          if (inViewport) {
             initWebGL();
-            break;
+          } else {
+            teardownGl();
           }
         }
       },
@@ -342,24 +433,21 @@ export function SilkShaderCanvas({ variant, className = "" }: SilkShaderCanvasPr
     );
 
     bootObserver.observe(container);
-    // Warm the context in idle time after load so WebGL setup never lands mid-scroll.
-    cancelIdle = whenIdle(() => {
-      bootObserver.disconnect();
-      initWebGL();
-    });
 
     return () => {
       disposed = true;
-      cancelIdle();
+      unsubSlot();
+      mqReduced.removeEventListener("change", onMediaChange);
+      mqDesktop.removeEventListener("change", onMediaChange);
       bootObserver.disconnect();
-      cleanupGl?.();
+      teardownGl();
     };
-  }, [variant]);
+  }, [variant, desktopOnly, slotId, slotPriority]);
 
   const fallbackGradient =
     variant === "dark"
-      ? "linear-gradient(135deg, #0C1440 0%, #1E2A68 58%, #3E54C8 100%)"
-      : "linear-gradient(135deg, #F8FAFC 0%, #DCE3F2 55%, #C7D2E9 100%)";
+      ? "radial-gradient(90% 80% at 82% 20%, rgba(45, 69, 168, 0.38), transparent 62%), linear-gradient(135deg, #090E2E 0%, #0E1647 52%, #1C2C78 100%)"
+      : "radial-gradient(85% 70% at 85% 14%, rgba(254, 247, 231, 0.75), transparent 55%), radial-gradient(95% 75% at 18% 78%, rgba(203, 217, 246, 0.55), transparent 62%), linear-gradient(135deg, #FFFFFF 0%, #F3F7FE 48%, #DDE7FA 100%)";
 
   return (
     <div
@@ -367,8 +455,6 @@ export function SilkShaderCanvas({ variant, className = "" }: SilkShaderCanvasPr
       style={{ background: fallbackGradient }}
       className={className}
       aria-hidden
-    >
-      <canvas ref={canvasRef} className="block h-full w-full" />
-    </div>
+    />
   );
 }

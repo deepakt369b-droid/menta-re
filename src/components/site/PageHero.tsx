@@ -15,7 +15,16 @@ export function PageHero({
   tone = "paper",
   parent,
   facts,
+  label,
+  footer,
+  backdrop,
 }: {
+  /** Eyebrow text, when it should differ from the breadcrumb name. */
+  label?: string;
+  /** Optional full-width row under the headline. */
+  footer?: ReactNode;
+  /** Optional decorative layer rendered behind the content (needs z-0 and absolute inset-0). */
+  backdrop?: ReactNode;
   /** Current page name, shown as the last breadcrumb. */
   eyebrow: string;
   title: ReactNode;
@@ -36,15 +45,19 @@ export function PageHero({
     <section
       className={`${surface} relative overflow-x-clip pb-14 pt-28 sm:pt-32 lg:pb-16 lg:pt-36`}
     >
+      {backdrop}
       {dark && (
         <>
           <SilkShaderCanvas
             variant="dark"
+            desktopOnly
+            slotId="page-hero-silk"
+            slotPriority={60}
             className="pointer-events-none absolute inset-0 z-0 h-full w-full"
           />
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-b from-[#0C1440]/45 via-[#0C1440]/25 to-[#0C1440]/75"
+            className="pointer-events-none absolute inset-0 z-[1] bg-[radial-gradient(62%_100%_at_18%_50%,rgba(9,14,46,0.44),transparent_72%),linear-gradient(180deg,rgba(9,14,46,0.28)_0%,transparent_45%,rgba(9,14,46,0.56)_100%)]"
           />
         </>
       )}
@@ -76,7 +89,7 @@ export function PageHero({
             <li aria-hidden>/</li>
             <li
               aria-current="page"
-              className={dark ? "font-medium text-[#F5B335]" : "font-medium text-[#1E2A68]"}
+              className={`min-w-0 max-w-[260px] truncate sm:max-w-[420px] ${dark ? "font-medium text-[#F5B335]" : "font-medium text-[#1E2A68]"}`}
             >
               {eyebrow}
             </li>
@@ -92,7 +105,7 @@ export function PageHero({
                   dark ? "text-[#F5B335]" : "text-[#1E2A68]"
                 }`}
               >
-                {eyebrow}
+                {label ?? eyebrow}
               </p>
             </div>
             <h1 className="font-editorial text-[clamp(2.25rem,4.2vw,3.75rem)] font-semibold leading-[1.08] tracking-[-0.02em] text-balance">
@@ -108,6 +121,8 @@ export function PageHero({
             </div>
           )}
         </div>
+
+        {footer}
 
         {facts && facts.length > 0 && (
           <dl

@@ -3,12 +3,11 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
-import { supabase } from "@/integrations/supabase/client";
-import type { Database } from "@/integrations/supabase/types";
-import { slugify } from "@/lib/validation";
+import { deleteAdminPost, listAdminPosts, saveAdminPost } from "@/lib/admin.functions";
 import { uploadMedia } from "@/lib/admin-hooks";
+import { slugify } from "@/lib/validation";
 
-type Post = Database["public"]["Tables"]["posts"]["Row"];
+type Post = Awaited<ReturnType<typeof listAdminPosts>>[number];
 
 export const Route = createFileRoute("/_authenticated/admin/posts")({ component: PostsAdmin });
 
@@ -21,6 +20,11 @@ const postSchema = z.object({
     .max(80),
   excerpt: z.string().trim().max(400),
   body: z.string().max(50000),
+  category: z.string().trim().max(80).default("AML/CFT"),
+  author: z.string().trim().max(120).optional().default(""),
+  cover_alt: z.string().trim().max(200).optional().default(""),
+  cover_ratio: z.enum(["4/5", "1/1", "3/2"]).default("4/5"),
+  reading_time: z.string().trim().optional().default(""),
   seo_title: z.string().trim().max(70),
   seo_description: z.string().trim().max(170),
   status: z.enum(["draft", "published"]),
@@ -35,19 +39,12 @@ function PostsAdmin() {
     error,
   } = useQuery({
     queryKey: ["admin-posts"],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("posts")
-        .select("*")
-        .order("updated_at", { ascending: false });
-      if (error) throw error;
-      return data;
-    },
+    queryFn: () => listAdminPosts(),
   });
   const del = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase.from("posts").delete().eq("id", id);
-      if (error) throw error;
+      const res = await deleteAdminPost({ data: { id } });
+      if (!res.ok) throw new Error(res.error);
     },
     onSuccess: () => {
       toast.success("Post deleted");
@@ -120,7 +117,8 @@ function PostEditor({ post, onDone }: { post: Post | null; onDone: () => void })
     if (!file) return;
     setUploading(true);
     try {
-      setCover(await uploadMedia(file, "posts"));
+      const uploaded = await uploadMedia(file, "posts");
+      setCover(uploaded.url);
       toast.success("Image uploaded");
     } catch (e) {
       toast.error((e as Error).message);
@@ -144,29 +142,38 @@ function PostEditor({ post, onDone }: { post: Post | null; onDone: () => void })
     setErrors({});
     setSaving(true);
     const v = parsed.data;
-    const { data: u } = await supabase.auth.getUser();
-    const row = {
-      ...v,
-      seo_title: v.seo_title || null,
-      seo_description: v.seo_description || null,
-      cover_url: cover,
-      published_at:
-        v.status === "published"
-          ? (post?.published_at ?? new Date().toISOString())
-          : (post?.published_at ?? null),
-    };
-    const res = post
-      ? await supabase.from("posts").update(row).eq("id", post.id)
-      : await supabase.from("posts").insert({ ...row, author_id: u.user?.id ?? null });
-    setSaving(false);
-    if (res.error) {
-      toast.error(res.error.code === "23505" ? "That slug is already used." : res.error.message);
-      return;
+    try {
+      const res = await saveAdminPost({
+        data: {
+          ...(post?.id ? { id: post.id } : {}),
+          title: v.title,
+          slug: v.slug,
+          excerpt: v.excerpt,
+          body: v.body,
+          category: v.category,
+          author: v.author || null,
+          cover_url: cover,
+          cover_alt: v.cover_alt || null,
+          cover_ratio: v.cover_ratio,
+          reading_time: v.reading_time ? Number(v.reading_time) : null,
+          seo_title: v.seo_title || null,
+          seo_description: v.seo_description || null,
+          status: v.status,
+        },
+      });
+      if (!res.ok) {
+        toast.error(res.error);
+        return;
+      }
+      toast.success("Post saved");
+      qc.invalidateQueries({ queryKey: ["admin-posts"] });
+      qc.invalidateQueries({ queryKey: ["posts"] });
+      onDone();
+    } catch {
+      toast.error("Could not save post.");
+    } finally {
+      setSaving(false);
     }
-    toast.success("Post saved");
-    qc.invalidateQueries({ queryKey: ["admin-posts"] });
-    qc.invalidateQueries({ queryKey: ["posts"] });
-    onDone();
   }
 
   const err = (k: string) =>
@@ -210,6 +217,30 @@ function PostEditor({ post, onDone }: { post: Post | null; onDone: () => void })
         />
         {err("slug")}
       </div>
+      <div className="grid gap-s2 sm:grid-cols-2">
+        <div>
+          <label className={label} htmlFor="category">
+            Category
+          </label>
+          <input
+            id="category"
+            name="category"
+            className="field"
+            defaultValue={post?.category ?? "AML/CFT"}
+          />
+        </div>
+        <div>
+          <label className={label} htmlFor="author">
+            Author
+          </label>
+          <input
+            id="author"
+            name="author"
+            className="field"
+            defaultValue={post?.author ?? ""}
+          />
+        </div>
+      </div>
       <div>
         <label className={label} htmlFor="excerpt">
           Excerpt
@@ -224,7 +255,7 @@ function PostEditor({ post, onDone }: { post: Post | null; onDone: () => void })
         {err("excerpt")}
       </div>
       <div>
-        <p className={label}>Cover image</p>
+        <p className={label}>Cover image (JPEG, PNG, WebP, AVIF · max 5 MB)</p>
         {cover && (
           <img
             src={cover}
@@ -235,7 +266,7 @@ function PostEditor({ post, onDone }: { post: Post | null; onDone: () => void })
         <div className="flex gap-2">
           <input
             type="file"
-            accept="image/*"
+            accept="image/jpeg,image/png,image/webp,image/avif"
             disabled={uploading}
             onChange={(e) => onUpload(e.target.files?.[0])}
             className="text-sm"
@@ -253,6 +284,34 @@ function PostEditor({ post, onDone }: { post: Post | null; onDone: () => void })
         </div>
         {uploading && <p className="mt-1 text-sm text-muted-foreground">Uploading…</p>}
       </div>
+      <div className="grid gap-s2 sm:grid-cols-2">
+        <div>
+          <label className={label} htmlFor="cover_alt">
+            Cover alt text
+          </label>
+          <input
+            id="cover_alt"
+            name="cover_alt"
+            className="field"
+            defaultValue={post?.cover_alt ?? ""}
+          />
+        </div>
+        <div>
+          <label className={label} htmlFor="cover_ratio">
+            Cover ratio
+          </label>
+          <select
+            id="cover_ratio"
+            name="cover_ratio"
+            className="field"
+            defaultValue={post?.cover_ratio ?? "4/5"}
+          >
+            <option value="4/5">4/5</option>
+            <option value="1/1">1/1</option>
+            <option value="3/2">3/2</option>
+          </select>
+        </div>
+      </div>
       <div>
         <label className={label} htmlFor="body">
           Body
@@ -268,6 +327,20 @@ function PostEditor({ post, onDone }: { post: Post | null; onDone: () => void })
           defaultValue={post?.body ?? ""}
         />
         {err("body")}
+        <div>
+          <label className={label} htmlFor="reading_time">
+            Reading time (min, optional)
+          </label>
+          <input
+            id="reading_time"
+            name="reading_time"
+            type="number"
+            min={1}
+            max={120}
+            className="field"
+            defaultValue={post?.reading_time ?? ""}
+          />
+        </div>
       </div>
       <div className="grid gap-s2 sm:grid-cols-2">
         <div>

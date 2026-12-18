@@ -15,6 +15,15 @@ dist-ssr
 .tanstack/**
 .nitro
 *.local
+.env
+.env.*
+!.env.example
+
+# SQLite / local media uploads
+data/
+*.db
+*.db-shm
+*.db-wal
 
 # Wrangler / Cloudflare
 .wrangler/

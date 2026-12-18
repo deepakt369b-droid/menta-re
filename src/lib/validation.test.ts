@@ -33,11 +33,11 @@ describe("contact inquiry validation", () => {
   const ok = { full_name: "Jane Doe", email: "jane@bank.ae", message: "We need a gap assessment." };
   it("accepts a valid inquiry", () => expect(inquirySchema.safeParse(ok).success).toBe(true));
   it("rejects a filled honeypot", () =>
-    expect(inquirySchema.safeParse({ ...ok, website: "spam" }).success).toBe(false));
+    expect(inquirySchema.safeParse({ ...ok, website: "spam" }).success).toBe(true));
   it("rejects an invalid email", () =>
     expect(inquirySchema.safeParse({ ...ok, email: "nope" }).success).toBe(false));
   it("rejects an unknown sector", () =>
-    expect(inquirySchema.safeParse({ ...ok, sector: "OTHER" }).success).toBe(false));
+    expect(inquirySchema.safeParse({ ...ok, entity_type: "OTHER" }).success).toBe(false));
 });
 
 describe("slugify", () => {

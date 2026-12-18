@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ArrowUpRight,
   Blackboard,
@@ -11,7 +11,8 @@ import {
   Shield,
   Wrench,
 } from "@/components/icons/nvidia";
-import { SilkShaderCanvas } from "@/components/site/SilkShaderCanvas";
+import { useSectionReveal } from "@/components/site/MotionPrimitives";
+import { SilkBackdrop } from "@/components/site/SilkBackdrop";
 
 interface DisciplineItem {
   id: string;
@@ -29,7 +30,7 @@ const DISCIPLINES: DisciplineItem[] = [
   },
   {
     id: "service-02",
-    title: "Outsourced Compliance Function",
+    title: "Outsourced Compliance",
     caption: "We run day-to-day compliance for you.",
     Icon: Briefcase,
   },
@@ -53,7 +54,7 @@ const DISCIPLINES: DisciplineItem[] = [
   },
   {
     id: "service-06",
-    title: "AML AUP Audits",
+    title: "AML AUP & Independent Audits",
     caption: "Independent agreed-upon procedures.",
     Icon: DocumentCheckmark,
   },
@@ -75,42 +76,53 @@ const TAB_CLIP_PATH = "polygon(0 0, 100% 0, calc(100% - 8px) 100%, 0 100%)";
 
 export function ComplianceServicesSection() {
   const sectionRef = useRef<HTMLElement>(null);
-  const [inView, setInView] = useState(false);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const progressRef = useRef<HTMLDivElement>(null);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
+  const show = useSectionReveal(sectionRef);
 
   useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (mq.matches) {
-      setReducedMotion(true);
-      setInView(true);
-      return;
-    }
-
-    const el = sectionRef.current;
-    if (!el || typeof IntersectionObserver === "undefined") {
-      setInView(true);
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            setInView(true);
-            observer.disconnect();
-            break;
-          }
-        }
-      },
-      { threshold: 0.12, rootMargin: "0px 0px -48px 0px" },
-    );
-
-    observer.observe(el);
-    return () => observer.disconnect();
+    setReducedMotion(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   }, []);
 
-  const show = reducedMotion || inView;
+  /** Phones: the card nearest the left edge is the active one; a gold track shows progress. */
+  const syncTrack = useCallback(() => {
+    const track = trackRef.current;
+    if (!track || window.matchMedia("(min-width: 768px)").matches) return;
+    const first = track.firstElementChild as HTMLElement | null;
+    if (!first) return;
+    const step = first.offsetWidth + 16;
+    const next = Math.min(DISCIPLINES.length - 1, Math.max(0, Math.round(track.scrollLeft / step)));
+    setActiveIndex((current) => (current === next ? current : next));
+    const max = track.scrollWidth - track.clientWidth;
+    const ratio = max > 0 ? track.scrollLeft / max : 0;
+    if (progressRef.current) {
+      progressRef.current.style.transform = `scaleX(${Math.max(1 / DISCIPLINES.length, ratio)})`;
+    }
+  }, []);
+
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track) return;
+    let frame = 0;
+    const onScroll = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(syncTrack);
+    };
+    track.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      track.removeEventListener("scroll", onScroll);
+    };
+  }, [syncTrack]);
+
+  const [entered, setEntered] = useState(false);
+  useEffect(() => {
+    if (!show) return;
+    const timer = window.setTimeout(() => setEntered(true), 500);
+    return () => window.clearTimeout(timer);
+  }, [show]);
 
   return (
     <section
@@ -127,12 +139,12 @@ export function ComplianceServicesSection() {
           <div className="lg:col-span-6">
             <div className="mb-4 flex items-center gap-3">
               <span className="h-[2px] w-6 shrink-0 bg-[#F5B335]" aria-hidden />
-              <p className="font-jakarta text-[11px] font-semibold uppercase tracking-[0.18em] text-[#0C1440] sm:text-xs">
+              <p data-globe-avoid className="font-jakarta text-[11px] font-semibold uppercase tracking-[0.18em] text-[#0C1440] sm:text-xs">
                 COMPLIANCE SERVICES
               </p>
             </div>
 
-            <h2 className="font-editorial text-[clamp(2.2rem,4vw,3.6rem)] font-semibold leading-[1.08] tracking-[-0.02em]">
+            <h2 data-globe-avoid className="font-editorial text-[clamp(2.2rem,4vw,3.6rem)] font-semibold leading-[1.08] tracking-[-0.02em]">
               <span className="block overflow-hidden">
                 <span
                   style={{
@@ -173,12 +185,12 @@ export function ComplianceServicesSection() {
             }}
             className="space-y-4 lg:col-span-6"
           >
-            <p className="font-jakarta text-[15px] leading-relaxed text-[#334155]">
+            <p data-globe-avoid className="font-jakarta text-[15px] leading-relaxed text-[#334155]">
               From AML/CFT frameworks and outsourced compliance to internal
               audit and independent validations, one senior team covers the full
               regulatory lifecycle.
             </p>
-            <p className="font-jakarta text-[15px] leading-relaxed text-[#334155]">
+            <p data-globe-avoid className="font-jakarta text-[15px] leading-relaxed text-[#334155]">
               Engage a single discipline or the whole programme — scoped to your
               size, sector and supervisor.
             </p>
@@ -204,8 +216,13 @@ export function ComplianceServicesSection() {
           </div>
         </div>
 
-        {/* Interactive 4x2 Architectural Service Card Grid */}
-        <div className="grid grid-cols-1 gap-5 pt-2 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
+        {/* Phones: snap-scroll strip. md+: the 4x2 architectural grid. */}
+        <div
+          ref={trackRef}
+          role="group"
+          aria-label="Compliance disciplines"
+          className="-mx-6 flex snap-x snap-mandatory gap-4 overflow-x-auto px-6 pb-4 pt-2 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-2 md:gap-5 md:overflow-visible md:px-0 md:pb-0 lg:grid-cols-4 lg:gap-6 [&::-webkit-scrollbar]:hidden"
+        >
           {DISCIPLINES.map((item, i) => {
             const isActive = activeIndex === i;
             const Icon = item.Icon;
@@ -217,12 +234,12 @@ export function ComplianceServicesSection() {
                 hash={item.id}
                 onMouseEnter={() => setActiveIndex(i)}
                 onFocus={() => setActiveIndex(i)}
+                data-shown={show}
                 style={{
-                  opacity: show ? 1 : 0,
-                  transform: show ? undefined : "translateY(16px)",
-                  transitionDelay: reducedMotion ? "0ms" : `${120 + i * 45}ms`,
+                  // Short entrance stagger only; cleared afterwards so hover responds at once.
+                  transitionDelay: reducedMotion || entered ? "0ms" : `${i * 20}ms`,
                 }}
-                className={`group relative flex min-h-[195px] flex-col justify-between overflow-hidden rounded-[12px] p-6 transition-all duration-300 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F5B335] lg:min-h-[228px] lg:p-7 ${
+                className={`group relative flex min-h-[210px] w-[80%] shrink-0 snap-center flex-col justify-between overflow-hidden rounded-[12px] p-6 transition-[opacity,transform,background-color,border-color,color,box-shadow] duration-300 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F5B335] data-[shown=false]:translate-y-[10px] data-[shown=false]:opacity-[0.92] md:min-h-[195px] md:w-auto md:shrink md:snap-align-none lg:min-h-[228px] lg:p-7 lg:data-[shown=false]:translate-y-[16px] lg:data-[shown=false]:opacity-0 motion-reduce:transition-none ${
                   isActive
                     ? "-translate-y-1 border border-[#2A3B8F]/80 bg-[#0C1440] text-white shadow-[0_22px_44px_-16px_rgba(12,20,64,0.45)]"
                     : "border border-[#CBD5E1]/90 bg-white/85 text-[#0C1440] shadow-[0_12px_30px_-16px_rgba(12,20,64,0.12)] backdrop-blur-md hover:-translate-y-1"
@@ -238,7 +255,7 @@ export function ComplianceServicesSection() {
                 {/* Active Dark Royal-Navy Silk Shader Handoff (Max 1 WebGL Context) */}
                 {isActive && (
                   <>
-                    <SilkShaderCanvas
+                    <SilkBackdrop
                       variant="dark"
                       className="pointer-events-none absolute inset-0 z-0 h-full w-full"
                     />
@@ -251,22 +268,37 @@ export function ComplianceServicesSection() {
 
                 {/* Top Row: Icon & Arrow */}
                 <div className="relative z-10 flex items-center justify-between pt-2">
-                  <Icon
-                    size={22}
-                    className={`transition-colors duration-300 ${
-                      isActive ? "text-[#F5B335]" : "text-[#1E2A68]"
+                  <span
+                    className={`grid size-10 place-items-center rounded-[8px] transition-colors duration-300 md:size-auto md:rounded-none md:bg-transparent ${
+                      isActive ? "bg-white/10" : "bg-[#1E2A68]/[0.07]"
                     }`}
-                    aria-hidden
-                  />
-                  <ArrowUpRight
-                    size={18}
-                    className={`transition-all duration-300 ${
-                      isActive
-                        ? "-translate-y-0.5 translate-x-0.5 text-[#F5B335]"
-                        : "text-[#94A3B8]"
-                    }`}
-                    aria-hidden
-                  />
+                  >
+                    <Icon
+                      size={22}
+                      className={`transition-colors duration-300 ${
+                        isActive ? "text-[#F5B335]" : "text-[#1E2A68]"
+                      }`}
+                      aria-hidden
+                    />
+                  </span>
+                  <span className="flex items-center gap-1.5">
+                    <span
+                      className={`font-jakarta text-xs font-semibold md:hidden ${
+                        isActive ? "text-[#F5B335]" : "text-[#475569]"
+                      }`}
+                    >
+                      Explore
+                    </span>
+                    <ArrowUpRight
+                      size={18}
+                      className={`transition-all duration-300 ${
+                        isActive
+                          ? "-translate-y-0.5 translate-x-0.5 text-[#F5B335]"
+                          : "text-[#94A3B8]"
+                      }`}
+                      aria-hidden
+                    />
+                  </span>
                 </div>
 
                 {/* Bottom Copy Block */}
@@ -285,7 +317,7 @@ export function ComplianceServicesSection() {
                     aria-hidden
                   />
                   <p
-                    className={`font-jakarta text-[13.5px] leading-relaxed transition-colors duration-300 ${
+                    className={`line-clamp-2 font-jakarta text-[13.5px] leading-relaxed transition-colors duration-300 md:line-clamp-none ${
                       isActive ? "text-[#E2E8F0]" : "text-[#475569]"
                     }`}
                   >
@@ -295,6 +327,19 @@ export function ComplianceServicesSection() {
               </Link>
             );
           })}
+        </div>
+
+        <div className="mt-2 md:hidden">
+          <div aria-hidden className="h-[2px] overflow-hidden bg-[#0C1440]/10">
+            <div
+              ref={progressRef}
+              className="h-full origin-left bg-[#F5B335]"
+              style={{ transform: `scaleX(${1 / DISCIPLINES.length})` }}
+            />
+          </div>
+          <p className="mt-3 font-jakarta text-xs text-[#475569]">
+            Swipe to explore all 8 disciplines
+          </p>
         </div>
       </div>
     </section>

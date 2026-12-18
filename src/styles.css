@@ -33,7 +33,7 @@
 @font-face {
   font-family: "Plus Jakarta Sans";
   font-style: normal;
-  font-weight: 400 600;
+  font-weight: 400 700;
   font-display: swap;
   src: url("/fonts/plus-jakarta-sans-normal.woff2") format("woff2");
 }
@@ -109,11 +109,11 @@
   --radius: 8px;
   /* surface-muted: white reading canvas */
   --background: oklch(1 0 0);
-  --foreground: oklch(0 0 0);
+  --foreground: #0c1440;
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0 0 0);
+  --card-foreground: #0c1440;
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0 0 0);
+  --popover-foreground: #0c1440;
   /* action-primary: brand navy #2E368E (from company profile PDF) */
   --primary: oklch(0.383 0.144 273.5);
   --primary-foreground: oklch(1 0 0);
@@ -164,6 +164,14 @@
     color: var(--color-foreground);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+  }
+  @media (max-width: 1023.98px) {
+    body {
+      letter-spacing: 0;
+    }
+    .font-jakarta {
+      letter-spacing: normal;
+    }
   }
   :focus-visible {
     outline: 2px solid var(--color-ring);
@@ -545,4 +553,16 @@ button:focus-visible .nicon,
   .pin-chapter.is-pinned [data-step] {
     opacity: 1;
   }
+}
+
+/* Keep floating WhatsApp FAB clear of open modal dialogs and bottom drawers */
+body:has([role="dialog"][aria-modal="true"]) [data-whatsapp-fab] {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* Plus Jakarta Sans ships a 0.17em space glyph, which reads as run-together. */
+.font-jakarta {
+  word-spacing: 0.06em;
 }

@@ -1,14 +1,29 @@
 /** Factual company content sourced exclusively from the Méntämark Company Profile. */
 import type { NIconName } from "@/components/icons/nvidia";
 
+export const SITE_URL = "https://mentamark.com";
+
 export const company = {
   name: "Méntämark Global Consulting FZC LLC",
   short: "Méntämark",
-  location: "SPC, Sharjah, United Arab Emirates",
+  location: "SPC Free Zone, Sharjah, United Arab Emirates",
+  coverage: "UAE Mainland · Commercial Free Zones · DIFC & ADGM · GCC & Beyond",
   email: "info@mentamark.com",
   phone: "+971 56 181 9482",
   phoneHref: "+971561819482",
-  url: "https://www.mentamark.com",
+  phones: [
+    { label: "+971 56 181 9482", href: "+971561819482" },
+    { label: "+971 50 139 3285", href: "+971501393285" },
+    { label: "+971 52 367 4345", href: "+971523674345" },
+  ],
+  url: SITE_URL,
+  positioning: "Compliance is easy to claim. Evidence is harder to demonstrate.",
+  closing: "When scrutiny comes, be ready. Let's build compliance that stands up to scrutiny.",
+  reach: "United Arab Emirates (Mainland, Commercial Free Zones, DIFC & ADGM), GCC and beyond",
+  disclaimer:
+    "MentaMark Global Consulting is an independent advisory and assurance firm. We do not provide legal opinions, regulatory approvals, regulatory representations, or any service intended to circumvent applicable laws, regulations, supervisory expectations or enforcement actions. Our role is to assist organisations in strengthening governance, compliance, risk management and control frameworks in accordance with applicable regulatory requirements and international standards.",
+  outsourcingDisclaimer:
+    "Availability of outsourced compliance, MLRO support and compliance management services is subject to applicable regulatory requirements, outsourcing frameworks and supervisory restrictions governing the relevant sector.",
   intro:
     "Méntämark Global Consulting is a practical compliance and risk advisory firm. We help Financial Institutions (FIs) and Designated Non-Financial Businesses and Professions (DNFBPs) navigate the UAE's complex and fast-evolving regulatory landscape.",
   tagline:
@@ -36,9 +51,9 @@ export const company = {
     },
   ],
   vision:
-    "To be the UAE's most trusted partner for regulatory compliance — recognised for integrity, insight, and results.",
+    "To be the UAE's trusted partner for compliance and sustainable growth — turning regulatory complexity into risk-based clarity, recognised for integrity, insight and results.",
   mission:
-    "To help regulated entities build robust, risk-based compliance frameworks that satisfy regulators, protect the financial system, and enable sustainable growth.",
+    "To help regulated organisations build proportionate, risk-based compliance frameworks that meet supervisory expectations, protect financial system integrity, combat financial crime and support sustainable growth.",
   values: ["Integrity", "Independence", "Expertise", "Practicality", "Confidentiality"],
   /** Social profiles — PLACEHOLDER "#" links until the client supplies real
       URLs; rendered as visible buttons in the footer by explicit request. */
@@ -91,7 +106,7 @@ export const services: Service[] = [
       "gap-assessments-remediation",
       "regulatory-validations",
     ],
-    regulators: ["CBUAE", "SCA", "DFSA", "FSRA", "VARA", "MoE", "MoJ", "UAE FIU"],
+    regulators: ["CBUAE", "CMA", "DFSA", "FSRA", "VARA", "MoE", "MoJ", "UAE FIU"],
     items: [
       "Policies, procedures and manuals",
       "CDD/EDD, KYC and customer risk-rating frameworks",
@@ -104,7 +119,7 @@ export const services: Service[] = [
   {
     no: "02",
     slug: "outsourced-compliance-function",
-    title: "Outsourced Compliance Function",
+    title: "Outsourced Compliance",
     summary: "We run day-to-day compliance for you.",
     plainSummary:
       "We run your day-to-day compliance work: onboarding reviews, screening alerts, suspicious transaction reports, Board reporting and contact with your regulator. You get a senior compliance team without hiring one.",
@@ -117,7 +132,7 @@ export const services: Service[] = [
       "Full day-to-day compliance management",
       "Onboarding reviews, CDD/EDD and periodic reviews",
       "Screening, alert handling and investigations",
-      "Suspicious transaction reporting via goAML",
+      "SAR/STR/PSTR reporting via goAML",
       "MLRO, Board and senior management reporting",
       "Regulatory liaison and inspection support",
     ],
@@ -137,7 +152,7 @@ export const services: Service[] = [
     ],
     outcome: "A documented, evidence-backed risk assessment you can show to any supervisor.",
     relatedServices: ["gap-assessments-remediation", "aml-cft-cpf-compliance-advisory"],
-    regulators: ["CBUAE", "SCA", "VARA", "DFSA"],
+    regulators: ["CBUAE", "CMA", "VARA", "DFSA"],
     items: [
       "Enterprise-wide ML/TF risk assessment",
       "Proliferation Financing risk assessment (UAE regulatory requirement)",
@@ -179,7 +194,7 @@ export const services: Service[] = [
     outcome:
       "A credible internal audit programme that strengthens controls and satisfies supervisory expectations.",
     relatedServices: ["aml-aup-audits", "gap-assessments-remediation"],
-    regulators: ["CBUAE", "SCA", "DFSA"],
+    regulators: ["CBUAE", "CMA", "DFSA"],
     items: [
       "Risk-based internal audit plans",
       "Outsourced and co-sourced internal audit",
@@ -191,7 +206,7 @@ export const services: Service[] = [
   {
     no: "06",
     slug: "aml-aup-audits",
-    title: "AML AUP Audits",
+    title: "AML AUP & Independent Audits",
     summary: "Independent agreed-upon procedures.",
     plainSummary:
       "When a supervisor asks for an independent AML audit or an Agreed-Upon Procedures review, we handle scoping, evidence collection and the final report.",
@@ -254,7 +269,7 @@ export const services: Service[] = [
       "gap-assessments-remediation",
       "internal-audit",
     ],
-    regulators: ["CBUAE", "SCA", "DFSA"],
+    regulators: ["CBUAE", "CMA", "DFSA"],
     items: [
       "Transaction monitoring validation",
       "Sanctions screening validation (list coverage & fuzzy matching)",
@@ -266,9 +281,11 @@ export const services: Service[] = [
   },
 ];
 
+export type Jurisdiction = "UAE Mainland" | "DIFC & ADGM" | "Dubai VARA" | "Federal Mandates";
+
 export type SectorCategory = {
   category: string;
-  rows: { authority: string; scope: string }[];
+  rows: { authority: string; jurisdiction: Jurisdiction; scope: string }[];
 };
 
 export const regulatoryMatrix: SectorCategory[] = [
@@ -277,11 +294,24 @@ export const regulatoryMatrix: SectorCategory[] = [
     rows: [
       {
         authority: "CBUAE",
+        jurisdiction: "UAE Mainland",
         scope: "Banks, exchange houses, finance companies, insurance, and payments",
       },
-      { authority: "SCA", scope: "Securities and capital market firms" },
-      { authority: "DFSA / FSRA", scope: "Firms operating in DIFC and ADGM financial free zones" },
-      { authority: "VARA", scope: "Virtual asset service providers (VASPs) in Dubai" },
+      {
+        authority: "CMA",
+        jurisdiction: "UAE Mainland",
+        scope: "Capital Market Authority (securities and capital market firms)",
+      },
+      {
+        authority: "DFSA / FSRA",
+        jurisdiction: "DIFC & ADGM",
+        scope: "Financial firms operating in the DIFC and ADGM",
+      },
+      {
+        authority: "VARA",
+        jurisdiction: "Dubai VARA",
+        scope: "Virtual asset service providers (VASPs) in Dubai",
+      },
     ],
   },
   {
@@ -289,21 +319,84 @@ export const regulatoryMatrix: SectorCategory[] = [
     rows: [
       {
         authority: "Ministry of Economy",
-        scope: "Real estate, precious metals & stones, auditors & accountants, CSPs",
+        jurisdiction: "UAE Mainland",
+        scope: "Real estate, precious metals & stones, auditors, accountants, and CSPs",
       },
-      { authority: "Ministry of Justice", scope: "Lawyers and notaries" },
-      { authority: "DFSA / FSRA", scope: "DNFBPs operating in the DIFC and ADGM" },
+      {
+        authority: "Ministry of Justice",
+        jurisdiction: "UAE Mainland",
+        scope: "Lawyers and notaries",
+      },
+      {
+        authority: "DFSA / FSRA",
+        jurisdiction: "DIFC & ADGM",
+        scope: "DNFBPs operating in the DIFC and ADGM",
+      },
     ],
   },
   {
     category: "Cross-Cutting Obligations",
     rows: [
-      { authority: "UAE FIU", scope: "STR/SAR and other statutory reporting through goAML" },
-      { authority: "EOCN", scope: "Targeted financial sanctions (TFS) and CPF obligations" },
-      { authority: "NRA & FATF", scope: "National Risk Assessment findings and FATF standards" },
+      {
+        authority: "UAE FIU",
+        jurisdiction: "Federal Mandates",
+        scope: "STRs, SARs, PSTRs, and statutory reporting through goAML",
+      },
+      {
+        authority: "EOCN",
+        jurisdiction: "Federal Mandates",
+        scope: "Targeted Financial Sanctions (TFS) and CPF obligations",
+      },
+      {
+        authority: "NRA & FATF",
+        jurisdiction: "Federal Mandates",
+        scope: "National Risk Assessment findings and FATF standards",
+      },
     ],
   },
 ];
+
+type SectorCard = { title: string; icon: NIconName; focus: string };
+
+/** Copy for /regulatory-landscape. Focus lines name the obligation, they claim no results. */
+export const regulatoryPage = {
+  title: "UAE Regulatory Landscape: CBUAE, CMA, VARA, DFSA | Méntämark",
+  description:
+    "See which UAE authority supervises your business: CBUAE, CMA, DFSA, FSRA, VARA and DNFBP regulators, plus FIU and EOCN duties. Talk to us.",
+  lead: "See which authority supervises your business, and which federal obligations apply on top of it.",
+  bridge:
+    "Knowing which requirements apply is one thing. Understanding how to implement them effectively is another.",
+  serveIntro:
+    "We advise financial institutions and DNFBPs, and shape the work around what each sector's supervisor will test.",
+  coverage: ["UAE Mainland", "Commercial Free Zones", "DIFC", "ADGM", "GCC & Beyond"],
+  coverageLine: "Different businesses. Different risks. The same need for effective compliance.",
+  serve: [
+    {
+      id: "fi",
+      label: "Financial Institutions",
+      sectors: [
+        { title: "Banks", icon: "Bank", focus: "Enterprise-wide risk assessment, transaction monitoring and Board oversight." },
+        { title: "Payment Service Providers & Fintechs", icon: "Sliders", focus: "Digital onboarding controls, screening and product risk assessment." },
+        { title: "Finance Companies", icon: "Briefcase", focus: "Customer due diligence, credit-linked risk and internal audit." },
+        { title: "Exchange Houses", icon: "World", focus: "Cross-border remittance risk, sanctions screening and goAML reporting." },
+        { title: "Insurance Companies & Brokers", icon: "Shield", focus: "Policyholder and beneficiary due diligence, and intermediary oversight." },
+        { title: "Securities & Capital Market Firms", icon: "ScaleBalance", focus: "Client risk rating, source of funds and suspicious activity escalation." },
+        { title: "Virtual Asset Service Providers (VASPs)", icon: "LockClosed", focus: "Travel Rule compliance, wallet screening and virtual asset typologies." },
+      ] as SectorCard[],
+    },
+    {
+      id: "dnfbp",
+      label: "DNFBPs",
+      sectors: [
+        { title: "Real Estate Brokers & Agents", icon: "World", focus: "Buyer and seller due diligence, source of funds and transaction reporting." },
+        { title: "Dealers in Precious Metals & Stones (DPMS)", icon: "Eye", focus: "Cash and threshold reporting, supply chain checks and counterparty risk." },
+        { title: "Auditors & Accountants", icon: "DocumentCheckmark", focus: "Client acceptance, red-flag escalation and record-keeping." },
+        { title: "Corporate Service Providers (CSPs)", icon: "AccountCheck", focus: "Beneficial ownership verification, nominee risk and ongoing monitoring." },
+        { title: "Lawyers & Notaries", icon: "Pen", focus: "Scoping covered activities, client due diligence and suspicious activity reporting." },
+      ] as SectorCard[],
+    },
+  ],
+};
 
 export const sectors = {
   fi: [
@@ -424,7 +517,7 @@ export const faqs: FAQItem[] = [
   },
   {
     q: "Which regulators do you support?",
-    a: "We cover all major UAE regulatory bodies including CBUAE, FIU, EOCN, SCA, DFSA, FSRA, VARA, the Ministry of Economy and the Ministry of Justice. We also cover obligations that apply to everyone, such as targeted financial sanctions, CPF and FATF standards.",
+    a: "We cover all major UAE regulatory bodies including CBUAE, FIU, EOCN, CMA, DFSA, FSRA, VARA, the Ministry of Economy and the Ministry of Justice. We also cover obligations that apply to everyone, such as targeted financial sanctions, CPF and FATF standards.",
   },
   {
     q: "What is an outsourced compliance function?",
@@ -490,7 +583,7 @@ export const differentiators: Differentiator[] = [
       "Policies, reports and remediation plans are written to be read by a supervisor during an inspection.",
   },
   {
-    title: "Independent & confidential assurance",
+    title: "Independence, Confidentiality & Conflict Management",
     text: "Objective testing with strict confidentiality.",
     detail:
       "We have no commercial ties that would soften our findings, and we keep every engagement confidential.",
@@ -520,12 +613,12 @@ export const leadership: Leader[] = [
     bio: "A former Central Bank Examiner with more than 18 years spanning regulatory supervision and financial services leadership, Biju helps regulated institutions turn regulatory requirements into practical business solutions. His expertise covers governance, enterprise risk management, compliance, AML/CFT, sanctions, financial crime risk, licensing, regulatory remediation, examination readiness and internal controls. Drawing on GCC experience across banks, fintechs, payment institutions and exchange houses, he advises Boards and Senior Management on compliance strategy and regulatory engagement and is recognised for turning around challenged compliance environments.",
   },
   {
-    name: "Jayaram K R",
+    name: "Jayaram K. R.",
     tags: ["CAMS", "ICA Dip GRC"],
-    role: "Banking & Risk Advisor",
+    role: "GRC, Data Science & Compliance Technology",
     expertise:
       "Business process re-engineering, regulatory turnarounds, AML/CFT and data analytics across UAE and Indian financial sectors.",
-    credentials: "MBA, PG Dip Data Science (IIIT-B), ICA Dip GRC, CAMS, Crypto Mastery",
+    credentials: "MBA, PG Diploma in Data Science (IIIT-B), ICA Diploma in GRC, CAMS, Web3",
     bio: "A results-oriented banking and finance professional with two decades of experience driving growth and operational excellence across financial sectors in the UAE and India. Jayaram brings strengths in business process re-engineering, strategic planning, regulatory turnarounds, regulatory compliance and AML/CFT, combined with business analytics and data-driven decision making. He has a proven record of enhancing revenue, streamlining operations and fostering expansion in both traditional and start-up ecosystems, and is committed to using analytics to drive innovation and support underbanked communities.",
   },
   {
@@ -548,6 +641,26 @@ export const leadership: Leader[] = [
   },
 ];
 
+export type Associate = { name: string; title: string; bio: string };
+
+export const associates: Associate[] = [
+  {
+    name: "Aslesha A.",
+    title: "Senior Associate",
+    bio: "Combines AML compliance, data analytics and technology to strengthen advisory, risk management and Compliance-as-a-Service delivery for FIs and DNFBPs.",
+  },
+  {
+    name: "Reeja Abraham",
+    title: "Senior Associate",
+    bio: "AML/CFT/CPF consulting specialist (BBA, Master of Journalism & Communication) who turns regulatory detail into clear, practical client execution.",
+  },
+  {
+    name: "Anju Francis",
+    title: "Associate",
+    bio: "Commerce graduate focused on AML compliance, customer due diligence, regulatory reporting and record-keeping across UAE FI and DNFBP engagements.",
+  },
+];
+
 /** Organization JSON-LD for search engines */
 export const orgJsonLd = {
   "@context": "https://schema.org",
@@ -558,7 +671,7 @@ export const orgJsonLd = {
       name: company.name,
       url: company.url,
       email: company.email,
-      telephone: company.phoneHref,
+      telephone: company.phones.map((p) => p.href),
       description:
         "UAE regulatory compliance advisory, AML/CFT/CPF frameworks, outsourced compliance, risk assessment, mandatory training, internal audit, AUP audits and regulatory validations for financial institutions and DNFBPs.",
       address: {
@@ -575,7 +688,7 @@ export const orgJsonLd = {
       knowsAbout: [
         "AML/CFT/CPF compliance",
         "CBUAE regulations",
-        "SCA (Securities and Commodities Authority)",
+        "CMA (Capital Market Authority)",
         "DFSA rules",
         "FSRA framework",
         "VARA (Dubai Virtual Assets Regulatory Authority)",
@@ -614,9 +727,22 @@ export type Testimonial = {
  */
 export const testimonials: Testimonial[] = [];
 
+export type BriefingTopic =
+  | "AML/CFT"
+  | "CBUAE & CMA"
+  | "DFSA & FSRA"
+  | "Inspection Readiness"
+  | "Sanctions & CPF";
+
 export type Briefing = {
+  slug: string;
   title: string;
-  category: "AML/CFT" | "CBUAE & DFSA" | "Inspection readiness" | "Sanctions & CPF";
+  /** Search-result title, kept to 60 characters or fewer. */
+  seoTitle: string;
+  /** Primary topic, shown on the card pill. */
+  category: BriefingTopic;
+  /** Every filter tab the briefing appears under (includes `category`). */
+  topics: BriefingTopic[];
   /** Supervisors the briefing covers. */
   regulator: string;
   reading_minutes: number;
@@ -633,7 +759,10 @@ export type Briefing = {
 export const briefings: Briefing[] = [
   {
     title: "Preparing for CBUAE & DFSA thematic AML inspections",
-    category: "Inspection readiness",
+    slug: "cbuae-dfsa-thematic-aml-inspections",
+    seoTitle: "CBUAE & DFSA Thematic AML Inspection Preparation | Méntämark",
+    category: "Inspection Readiness",
+    topics: ["Inspection Readiness", "CBUAE & CMA", "DFSA & FSRA"],
     regulator: "CBUAE · DFSA",
     reading_minutes: 9,
     summary:
@@ -646,7 +775,10 @@ export const briefings: Briefing[] = [
   },
   {
     title: "Enterprise-wide ML/TF and proliferation financing risk assessments",
+    slug: "enterprise-wide-ml-tf-pf-risk-assessments",
+    seoTitle: "Enterprise-Wide ML/TF & PF Risk Assessments | Méntämark",
     category: "AML/CFT",
+    topics: ["AML/CFT", "CBUAE & CMA"],
     regulator: "CBUAE · FATF",
     reading_minutes: 12,
     summary:
@@ -658,8 +790,11 @@ export const briefings: Briefing[] = [
     ],
   },
   {
-    title: "goAML STR/SAR quality and governance",
-    category: "CBUAE & DFSA",
+    slug: "goaml-str-sar-pstr-governance",
+    seoTitle: "goAML STR/SAR/PSTR Quality and Governance | Méntämark",
+    title: "goAML STR/SAR/PSTR quality and governance",
+    category: "AML/CFT",
+    topics: ["AML/CFT"],
     regulator: "UAE FIU",
     reading_minutes: 8,
     summary:
@@ -672,7 +807,10 @@ export const briefings: Briefing[] = [
   },
   {
     title: "Targeted financial sanctions and EOCN screening obligations",
+    slug: "targeted-financial-sanctions-eocn-screening",
+    seoTitle: "Targeted Financial Sanctions & EOCN Screening | Méntämark",
     category: "Sanctions & CPF",
+    topics: ["Sanctions & CPF"],
     regulator: "EOCN",
     reading_minutes: 10,
     summary:
@@ -688,12 +826,22 @@ export const briefings: Briefing[] = [
 export type EngagementCategory =
   "Board & MLRO training" | "Regulatory workshops" | "Advisory briefings";
 
+export type DeliveryMode = "Classroom" | "Virtual" | "Blended";
+
+export type AudienceRole =
+  | "Board & Senior Management"
+  | "MLRO & Compliance Teams"
+  | "Front-Line & Operations"
+  | "DNFBPs";
+
 export type EngagementShowcase = {
   title: string;
   category: EngagementCategory;
   caption: string;
   /** Who the engagement is built for. */
-  audience: string;
+  audience: AudienceRole[];
+  /** Usual delivery mode; every programme can run classroom, virtual or blended. */
+  mode: DeliveryMode;
   /** Key workshop modules shown in the programme outline. */
   modules: string[];
 };
@@ -710,7 +858,8 @@ export const engagementShowcase: EngagementShowcase[] = [
     caption:
       "Tiered training for boards and senior management: accountability, sanctions exposure and recent UAE legislative changes.",
 
-    audience: "Boards & senior management",
+    audience: ["Board & Senior Management"],
+    mode: "Classroom",
     modules: [
       "AML/CFT accountability and board reporting",
       "Sanctions exposure and latest UAE legislative changes",
@@ -723,7 +872,8 @@ export const engagementShowcase: EngagementShowcase[] = [
     caption:
       "Working sessions for MLROs and compliance teams on goAML reporting quality, escalation paths and record-keeping.",
 
-    audience: "MLROs & compliance teams",
+    audience: ["MLRO & Compliance Teams"],
+    mode: "Blended",
     modules: [
       "goAML reporting quality: narratives and decision logs",
       "Escalation paths and record-keeping",
@@ -736,11 +886,12 @@ export const engagementShowcase: EngagementShowcase[] = [
     caption:
       "Sector-specific typologies and case studies so front-line staff know what suspicious activity looks like in their business.",
 
-    audience: "Front-line & operations staff",
+    audience: ["Front-Line & Operations", "DNFBPs"],
+    mode: "Blended",
     modules: [
       "Sector typologies and red flags in your business",
       "Customer due diligence and escalation basics",
-      "Case studies drawn from real UAE enforcement actions",
+      "Practical case studies and sector-specific typologies",
     ],
   },
   {
@@ -749,7 +900,8 @@ export const engagementShowcase: EngagementShowcase[] = [
     caption:
       "A structured walk-through of what CBUAE and DFSA examiners request, with a self-assessment against supervisory expectations.",
 
-    audience: "Compliance teams & MLROs",
+    audience: ["MLRO & Compliance Teams"],
+    mode: "Classroom",
     modules: [
       "What CBUAE and DFSA examiners request first",
       "Self-assessment against supervisory expectations",
@@ -762,7 +914,8 @@ export const engagementShowcase: EngagementShowcase[] = [
     caption:
       "Hands-on clinics building the enterprise-wide ML/TF and proliferation financing risk assessment with your own team.",
 
-    audience: "Risk & compliance practitioners",
+    audience: ["MLRO & Compliance Teams", "DNFBPs"],
+    mode: "Classroom",
     modules: [
       "Scoping inherent risk: customers, products, channels",
       "Control effectiveness and residual risk scoring",
@@ -775,7 +928,8 @@ export const engagementShowcase: EngagementShowcase[] = [
     caption:
       "Turning inspection findings into a milestone-based remediation plan with evidence-backed closure for each finding.",
 
-    audience: "Compliance teams & project leads",
+    audience: ["MLRO & Compliance Teams", "Front-Line & Operations"],
+    mode: "Blended",
     modules: [
       "Turning findings into a milestone-based action plan",
       "Ownership, deadlines and evidence for each finding",
@@ -788,7 +942,8 @@ export const engagementShowcase: EngagementShowcase[] = [
     caption:
       "Briefings for boards and audit committees on the firm's risk posture, regulatory developments and assurance coverage.",
 
-    audience: "Boards & audit committees",
+    audience: ["Board & Senior Management"],
+    mode: "Virtual",
     modules: [
       "Current risk posture and regulatory developments",
       "Assurance coverage: audit, AUP and validation results",
@@ -799,11 +954,12 @@ export const engagementShowcase: EngagementShowcase[] = [
     title: "Licensing & regulatory engagement advisory",
     category: "Advisory briefings",
     caption:
-      "Practical guidance on licensing support and managing correspondence with CBUAE, SCA, DFSA, FSRA and VARA.",
+      "Practical guidance on licensing support and managing correspondence with CBUAE, CMA, DFSA, FSRA and VARA.",
 
-    audience: "Founders, CFOs & compliance leads",
+    audience: ["Board & Senior Management", "MLRO & Compliance Teams", "DNFBPs"],
+    mode: "Virtual",
     modules: [
-      "Licensing support across CBUAE, SCA, DFSA, FSRA and VARA",
+      "Licensing support across CBUAE, CMA, DFSA, FSRA and VARA",
       "Managing regulator correspondence and inspections",
       "Escalation strategy for challenged compliance environments",
     ],

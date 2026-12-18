@@ -4,10 +4,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 const nav = [
   { to: "/", label: "Home", exact: true },
   { to: "/services", label: "Services", exact: false },
-  { to: "/regulatory-landscape", label: "Regulatory landscape", exact: false },
+  { to: "/uae-regulators", label: "Regulators", exact: false },
   { to: "/about", label: "About", exact: false },
   { to: "/insights", label: "Insights", exact: false },
   { to: "/gallery", label: "Gallery", exact: false },
+  { to: "/contact", label: "Contact", exact: false },
 ] as const;
 
 export function SiteHeader() {
@@ -231,12 +232,12 @@ export function SiteHeader() {
                     <Link
                       key={item.to}
                       to={item.to}
-                      activeOptions={item.exact ? { exact: true } : undefined}
+                      {...(item.exact ? { activeOptions: { exact: true } } : {})}
                       ref={(el) => {
                         linkRefs.current[item.to] = el;
                       }}
                       onMouseEnter={() => setHoveredPath(item.to)}
-                      className={`group relative whitespace-nowrap px-3 py-2 text-sm font-medium transition-colors duration-200 ${
+                      className={`group relative whitespace-nowrap px-2.5 py-2 text-sm font-medium transition-colors duration-200 xl:px-3 ${
                         isActive
                           ? "text-white"
                           : "text-[#CBD5E1] hover:text-white"
@@ -323,7 +324,7 @@ export function SiteHeader() {
         <div className="fixed inset-0 top-[62px] z-40 lg:hidden">
           {/* Backdrop */}
           <div
-            className="fixed inset-0 top-[62px] bg-[#070E2E]/60 backdrop-blur-[2px]"
+            className="fixed inset-0 top-[62px] bg-[#03061A]/75 backdrop-blur-[2px]"
             aria-hidden
             onClick={() => setOpen(false)}
           />
@@ -332,7 +333,7 @@ export function SiteHeader() {
           <nav
             id="mobile-nav-drawer"
             aria-label="Mobile"
-            className="relative z-10 mx-3 mt-2 flex max-h-[calc(100dvh-5rem)] flex-col overflow-y-auto overscroll-contain border-l-2 border-t-2 border-[#CBD5E1] bg-[#0B143D] p-4 shadow-[0_20px_40px_rgba(7,14,46,0.55)] scrollbar-y"
+            className="relative z-10 mx-3 mt-2 flex max-h-[calc(100dvh-5rem)] flex-col overflow-y-auto overscroll-contain border border-l-2 border-t-2 border-white/15 border-l-[#CBD5E1] border-t-[#CBD5E1] bg-[#0B143D] p-4 shadow-[0_24px_56px_-8px_rgba(0,0,0,0.75),0_0_0_1px_rgba(255,255,255,0.04)] scrollbar-y"
           >
             <div className="flex flex-col divide-y divide-white/10">
               {nav.map((item) => {
@@ -344,7 +345,7 @@ export function SiteHeader() {
                   <Link
                     key={item.to}
                     to={item.to}
-                    activeOptions={item.exact ? { exact: true } : undefined}
+                    {...(item.exact ? { activeOptions: { exact: true } } : {})}
                     onClick={() => setOpen(false)}
                     className={`relative flex min-h-[48px] items-center pl-4 pr-3 text-base font-medium transition-colors ${
                       isActive

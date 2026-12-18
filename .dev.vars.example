@@ -1,10 +1,28 @@
-# Copy to .dev.vars and fill with your secrets. Never commit real values.
+# Copy to .dev.vars (Cloudflare Wrangler local dev) or .env (Homedroid / Node).
+# Never commit real secrets.
 
-SUPABASE_URL=https://your-project.supabase.co
-SUPABASE_SERVICE_KEY=your-service-role-key
-SUPABASE_PUBLISHABLE_KEY=your-publishable-key
+# Node / Homedroid SQLite path & local upload folder
+DATABASE_PATH=./data/mentamark.db
+LOCAL_UPLOAD_DIR=./data/uploads
 
-CLOUDINARY_CLOUD_NAME=your-cloud-name
-CLOUDINARY_API_KEY=your-api-key
-CLOUDINARY_API_SECRET=your-api-secret
-CLOUDINARY_UPLOAD_PRESET=your-upload-preset
+# Required: 32+ char secret for AES-256-GCM encryption of CMS provider credentials
+SETTINGS_ENCRYPTION_KEY=replace-with-a-random-32-byte-secret-string
+
+# Required: salt for hashing enquiry IP addresses for rate limiting
+IP_HASH_SALT=replace-with-a-random-salt-string
+
+# Optional: one-time HTTP admin bootstrap token (only valid when admin_users is empty)
+# Prefer `npm run admin:seed` on Homedroid or D1 SQL seed on Cloudflare
+ADMIN_BOOTSTRAP_TOKEN=
+
+# Optional: set to true ONLY for local HTTP dev (never in HTTPS production)
+ALLOW_INSECURE_LOCAL_COOKIE=false
+
+# Optional: Cloudflare Turnstile bot protection
+VITE_TURNSTILE_SITE_KEY=
+TURNSTILE_SECRET_KEY=
+
+# Optional: Resend fallback env vars (can also be configured in CMS Settings dropdown)
+RESEND_API_KEY=
+ENQUIRY_FROM_EMAIL=
+ENQUIRY_RECIPIENT_EMAIL=info@mentamark.com

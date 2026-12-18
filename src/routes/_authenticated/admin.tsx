@@ -1,6 +1,6 @@
 import { createFileRoute, Link, Outlet, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
+import { logoutAdmin } from "@/lib/auth.functions";
 import { useMyRoles } from "@/lib/admin-hooks";
 
 export const Route = createFileRoute("/_authenticated/admin")({
@@ -16,7 +16,7 @@ const links = [
   { to: "/admin/gallery", label: "Gallery" },
   { to: "/admin/team", label: "Team" },
   { to: "/admin/inquiries", label: "Inquiries" },
-  { to: "/admin/settings", label: "SEO & Tracking" },
+  { to: "/admin/settings", label: "Settings & Providers" },
 ] as const;
 
 function AdminLayout() {
@@ -28,7 +28,7 @@ function AdminLayout() {
   async function signOut() {
     await qc.cancelQueries();
     qc.clear();
-    await supabase.auth.signOut();
+    await logoutAdmin();
     navigate({ to: "/auth", replace: true });
   }
 
@@ -67,7 +67,7 @@ function AdminLayout() {
             <Link
               key={l.to}
               to={l.to}
-              activeOptions={{ exact: "exact" in l }}
+              {...("exact" in l && l.exact ? { activeOptions: { exact: true } } : {})}
               className="whitespace-nowrap rounded-sm px-3 py-2 text-sm text-sidebar-foreground/80 transition-colors hover:bg-sidebar-accent"
               activeProps={{ className: "bg-sidebar-accent text-sidebar-foreground" }}
             >

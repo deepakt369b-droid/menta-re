@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
 import { LAND } from "@/components/site/globeLand";
 import { WORDMARK_GLYPHS, WORDMARK_WIDTH, type GlyphCmd } from "@/components/site/wordmarkPaths";
+import { acquireWebglSlot, releaseWebglSlot } from "@/lib/webgl-slots";
 
 type GlobeModule = typeof import("three");
 type MeshType = import("three").Mesh;
@@ -18,6 +19,14 @@ type Material = import("three").Material;
 
 type Props = {
   className?: string;
+  /** "ready" after the first rendered frame, "failed" whenever no live globe is on screen. */
+  onStateChange?: (state: "ready" | "failed") => void;
+};
+
+type SceneCallbacks = {
+  onFirstFrame: () => void;
+  onContextLost: () => void;
+  onContextRestored: () => void;
 };
 
 // ── Globe radius and orbit ─────────────────────────
@@ -225,7 +234,7 @@ function buildWordmarkGeometry(
 
 // ── Scene factory ────────────────────────────────────
 
-function mountScene(host: HTMLDivElement): Promise<{
+function mountScene(host: HTMLDivElement, callbacks: SceneCallbacks): Promise<{
   renderer: import("three").WebGLRenderer;
   globeSpinGroup: GroupType;
   logoOrbitGroup: GroupType;
@@ -243,6 +252,16 @@ function mountScene(host: HTMLDivElement): Promise<{
     canvas.style.display = "block";
     canvas.style.touchAction = "pan-y";
     host.appendChild(canvas);
+    const handleLost = (event: Event) => {
+      event.preventDefault(); // allow the browser to restore the context
+      callbacks.onContextLost();
+    };
+    const handleRestored = () => {
+      canvas.removeEventListener("webglcontextlost", handleLost);
+      callbacks.onContextRestored();
+    };
+    canvas.addEventListener("webglcontextlost", handleLost);
+    canvas.addEventListener("webglcontextrestored", handleRestored, { once: true });
 
     const isDesktop = window.matchMedia(desktopQuery).matches;
 
@@ -400,6 +419,7 @@ function mountScene(host: HTMLDivElement): Promise<{
     let animId = 0;
     let isVisible = true;
     let disposed = false;
+    let hasDrawn = false;
 
     const tick = (now: number) => {
       animId = 0;
@@ -415,6 +435,10 @@ function mountScene(host: HTMLDivElement): Promise<{
 
       const renderStart = performance.now();
       renderer.render(scene, camera);
+      if (!hasDrawn && !renderer.getContext().isContextLost()) {
+        hasDrawn = true;
+        callbacks.onFirstFrame();
+      }
       // Exponential moving average of the render call cost, for value checks.
       const cost = performance.now() - renderStart;
       frameMs += (cost - frameMs) * 0.1;
@@ -477,11 +501,15 @@ function mountScene(host: HTMLDivElement): Promise<{
 
 // ── React component ────────────────────────────────────
 
-export function MentamarkGlobe({ className }: Props) {
+export function MentamarkGlobe({ className, onStateChange }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<null | { dispose: () => void; setScrollProgress: (p: number) => void }>(
     null,
   );
+  const notify = useRef(onStateChange);
+  useEffect(() => {
+    notify.current = onStateChange;
+  }, [onStateChange]);
 
   useEffect(() => {
     const el = host.current;
@@ -489,20 +517,53 @@ export function MentamarkGlobe({ className }: Props) {
 
     let disposed = false;
     let cleanup = () => {};
+    let generation = 0;
+    let hasRebuilt = false;
+
+    const teardown = () => {
+      generation += 1;
+      sceneRef.current?.dispose();
+      sceneRef.current = null;
+      for (const old of Array.from(el.querySelectorAll("canvas"))) old.remove();
+      releaseWebglSlot("mentamark-globe");
+      if (!disposed) notify.current?.("failed");
+    };
 
     const tryMount = () => {
       if (disposed) return;
+      if (!acquireWebglSlot("mentamark-globe", 100, teardown)) {
+        notify.current?.("failed");
+        return;
+      }
       // Remove any canvas left behind by a fast unmount/remount cycle.
       for (const old of Array.from(el.querySelectorAll("canvas"))) old.remove();
-      mountScene(el).then((s) => {
-        if (disposed) {
-          s.dispose();
-          return;
-        }
-        sceneRef.current = s;
-        // Late mount shifts layout; refresh so scroll triggers measure correctly.
-        void import("gsap/ScrollTrigger").then(({ ScrollTrigger }) => ScrollTrigger.refresh());
-      });
+      const mine = ++generation;
+      mountScene(el, {
+        onFirstFrame: () => {
+          if (!disposed && mine === generation) notify.current?.("ready");
+        },
+        onContextLost: () => {
+          if (!disposed && mine === generation) teardown();
+        },
+        onContextRestored: () => {
+          if (disposed || hasRebuilt) return;
+          hasRebuilt = true;
+          tryMount();
+        },
+      })
+        .then((s) => {
+          if (disposed || mine !== generation) {
+            s.dispose();
+            return;
+          }
+          sceneRef.current = s;
+          // Late mount shifts layout; refresh so scroll triggers measure correctly.
+          void import("gsap/ScrollTrigger").then(({ ScrollTrigger }) => ScrollTrigger.refresh());
+        })
+        .catch(() => {
+          // No WebGL, or a three.js chunk failed: the still image takes over.
+          if (mine === generation) teardown();
+        });
     };
 
     if (el.clientWidth > 0 && el.clientHeight > 0) {
@@ -524,8 +585,7 @@ export function MentamarkGlobe({ className }: Props) {
     return () => {
       disposed = true;
       cleanup();
-      sceneRef.current?.dispose();
-      sceneRef.current = null;
+      teardown();
     };
   }, []);
 

@@ -51,7 +51,13 @@ it("renders the Méntämark brand name correctly", () => {
   expect(screen.getByText("Méntämark")).toBeInTheDocument();
 });
 
-it("links the navigation back to the home page", () => {
+it("links the navigation back to the home page and includes Regulators and Contact", () => {
   render(<SiteHeader />);
   expect(screen.getByRole("link", { name: "Home" })).toHaveAttribute("href", "/");
+  expect(screen.getByRole("link", { name: "Regulators" })).toHaveAttribute(
+    "href",
+    "/uae-regulators",
+  );
+  expect(screen.getByRole("link", { name: "Contact" })).toHaveAttribute("href", "/contact");
+  expect(screen.queryByRole("link", { name: "Regulatory landscape" })).toBeNull();
 });

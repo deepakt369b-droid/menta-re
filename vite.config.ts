@@ -42,31 +42,37 @@ export default defineConfig(({ command }) => ({
       ? [
           nitro({
             // NITRO_PRESET=node-server for Homedroid local SSR; defaults to cloudflare-pages for production.
-            preset: process.env.NITRO_PRESET || "cloudflare-pages",
+            preset: process.env["NITRO_PRESET"] || "cloudflare-pages",
             routeRules: {
               "/assets/**": {
                 headers: {
                   "Cache-Control": "public, max-age=31536000, immutable",
+                  "X-Content-Type-Options": "nosniff",
+                  "X-Frame-Options": "DENY",
                 },
               },
               "/fonts/**": {
                 headers: {
                   "Cache-Control": "public, max-age=31536000, immutable",
+                  "X-Content-Type-Options": "nosniff",
                 },
               },
               "/images/**": {
                 headers: {
                   "Cache-Control": "public, max-age=604800, stale-while-revalidate=86400",
+                  "X-Content-Type-Options": "nosniff",
                 },
               },
               "/lottie/**": {
                 headers: {
                   "Cache-Control": "public, max-age=604800, stale-while-revalidate=86400",
+                  "X-Content-Type-Options": "nosniff",
                 },
               },
               "/favicon.svg": {
                 headers: {
                   "Cache-Control": "public, max-age=604800",
+                  "X-Content-Type-Options": "nosniff",
                 },
               },
             },

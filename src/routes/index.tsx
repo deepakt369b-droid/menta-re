@@ -1,25 +1,21 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
-import { faqs, orgJsonLd } from "@/lib/content";
+import { SITE_URL } from "@/lib/content";
 import { useScrollMotion, useGlobeJourney } from "@/lib/motion";
 import { pageMeta } from "@/lib/seo";
 import {
   CTABand,
   FAQSection,
-  RegulatoryMatrix,
   TeamGrid,
   Testimonials,
 } from "@/components/site/Sections";
 import { ComplianceServicesSection } from "@/components/site/ComplianceServicesSection";
 import { CredentialsSection } from "@/components/site/CredentialsSection";
+import { HeroGlobe } from "@/components/site/HeroGlobe";
 import { MinimalHeroShader } from "@/components/site/MinimalHeroShader";
+import { RegulatoryBand } from "@/components/site/RegulatoryBand";
+import { SilkBackdrop } from "@/components/site/SilkBackdrop";
 import { SilkShaderCanvas } from "@/components/site/SilkShaderCanvas";
-
-const LazyMentamarkGlobe = lazy(() =>
-  import("@/components/site/MentamarkGlobe").then((m) => ({
-    default: m.MentamarkGlobe,
-  })),
-);
 
 const LazyEngagementStackSection = lazy(() =>
   import("@/components/site/EngagementStackSection").then((m) => ({
@@ -27,36 +23,19 @@ const LazyEngagementStackSection = lazy(() =>
   })),
 );
 
-function GlobePlaceholder() {
-  return (
-    <div
-      className="aspect-square w-[78%] rounded-full border border-white/10 bg-[radial-gradient(circle_at_35%_30%,rgba(212,217,224,0.22),rgba(75,79,86,0.14)_65%,transparent_100%)]"
-      aria-hidden
-    />
-  );
-}
-
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: pageMeta(
       "Méntämark Global Consulting — UAE AML/CFT Compliance & Risk Advisory",
       "AML/CFT/CPF compliance advisory, risk assessment, training, internal audit and regulatory validation for UAE financial institutions and DNFBPs, led by a former Central Bank examiner.",
-    ),
-    links: [{ rel: "canonical", href: "https://www.mentamark.com" }],
-    scripts: [
-      { type: "application/ld+json", children: JSON.stringify(orgJsonLd) },
       {
-        type: "application/ld+json",
-        children: JSON.stringify({
-          "@context": "https://schema.org",
-          "@type": "FAQPage",
-          mainEntity: faqs.map((f) => ({
-            "@type": "Question",
-            name: f.q,
-            acceptedAnswer: { "@type": "Answer", text: f.a },
-          })),
-        }),
+        image: `${SITE_URL}/images/og/og-home.jpg`,
+        imageAlt: "Méntämark Global Consulting — UAE AML/CFT Compliance & Risk Advisory",
       },
+    ),
+    links: [
+      { rel: "canonical", href: SITE_URL },
+      { rel: "preload", as: "image", href: "/images/hero-globe-static.webp", type: "image/webp", fetchPriority: "high" },
     ],
   }),
   component: Home,
@@ -64,24 +43,35 @@ export const Route = createFileRoute("/")({
 
 function Home() {
   const ref = useRef<HTMLDivElement>(null);
-  const [isDesktop, setIsDesktop] = useState<boolean | null>(null);
+  // null until hydrated; afterwards exactly one slot mounts the live globe.
+  const [liveSlot, setLiveSlot] = useState<"desktop" | "mobile" | null>(null);
   useScrollMotion(ref);
   useGlobeJourney(ref);
 
   useEffect(() => {
-    const mq = window.matchMedia("(min-width: 1024px)");
-    setIsDesktop(mq.matches);
-    const onChange = (e: MediaQueryListEvent) => setIsDesktop(e.matches);
-    mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
+    const mqDesktop = window.matchMedia("(min-width: 1024px)");
+    const mqReduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const conn = (navigator as { connection?: { saveData?: boolean } }).connection;
+
+    const evaluate = () => {
+      if (mqReduced.matches || conn?.saveData) setLiveSlot(null);
+      else setLiveSlot(mqDesktop.matches ? "desktop" : "mobile");
+    };
+    evaluate();
+    mqDesktop.addEventListener("change", evaluate);
+    mqReduced.addEventListener("change", evaluate);
+    return () => {
+      mqDesktop.removeEventListener("change", evaluate);
+      mqReduced.removeEventListener("change", evaluate);
+    };
   }, []);
 
   return (
     <div ref={ref}>
       <div className="relative">
-        {/* ─── Globe overlay — sticky stage travels with scroll ── */}
+        {/* ─── Globe overlay — desktop sticky 3D stage (never loaded on mobile/reduced-motion/saveData) ── */}
         <div
-          className="pointer-events-none absolute inset-0 z-20 hidden lg:block"
+          className="pointer-events-none absolute inset-0 z-[5] hidden lg:block"
           aria-hidden
           data-globe-overlay
         >
@@ -91,20 +81,16 @@ function Home() {
               data-globe
               data-globe-pos
             >
-              {isDesktop === true ? (
-                <Suspense fallback={<GlobePlaceholder />}>
-                  <LazyMentamarkGlobe />
-                </Suspense>
-              ) : (
-                <GlobePlaceholder />
-              )}
+              <div className="h-full w-full transition-opacity duration-200" data-globe-dim>
+                <HeroGlobe live={liveSlot === "desktop"} />
+              </div>
             </div>
           </div>
         </div>
 
         {/* ─── Hero ─────────────────────────────────────────── */}
         <section
-          className="relative flex min-h-[600px] flex-col justify-between overflow-x-clip pb-10 pt-28 text-ink-foreground sm:pt-32 lg:max-h-[800px] lg:min-h-[660px] lg:pb-14 lg:pt-36"
+          className="relative flex min-h-0 flex-col justify-between overflow-x-clip pb-8 pt-24 text-ink-foreground sm:min-h-[600px] sm:pb-10 sm:pt-32 lg:max-h-[800px] lg:min-h-[660px] lg:pb-14 lg:pt-36"
           style={{
             background: "linear-gradient(135deg, #0C1440 0%, #1E2A68 100%)",
           }}
@@ -145,20 +131,19 @@ function Home() {
                   and DNFBPs.
                 </p>
 
-                <div className="mt-7 flex flex-wrap gap-3.5" data-reveal>
+                <div data-fab-avoid className="mt-7 flex flex-wrap gap-3.5" data-reveal>
                   <Link
                     to="/contact"
                     className="rounded-[4px] bg-[#F5B335] px-6 py-3 text-sm font-semibold text-[#0F172A] transition-colors hover:bg-[#E5A424]"
                   >
                     Book a consultation
                   </Link>
-                  <a
-                    href="/assets/mentamark-brochure.pdf"
+                  <Link
+                    to="/services"
                     className="rounded-[4px] border border-white/45 px-6 py-3 text-sm font-semibold text-white transition-colors hover:border-white"
-                    download
                   >
-                    Download brochure
-                  </a>
+                    Explore our services
+                  </Link>
                 </div>
               </div>
 
@@ -169,27 +154,34 @@ function Home() {
                   aria-hidden
                 />
                 <div
-                  className="flex h-[280px] w-full max-w-[460px] items-center justify-center sm:h-[360px] lg:hidden"
+                  className="relative mx-auto mt-6 aspect-square h-[250px] w-[250px] shrink-0 sm:h-[300px] sm:w-[300px] lg:hidden"
                   data-globe-mobile
+                  data-fab-avoid
                 >
-                  {isDesktop === false ? (
-                    <Suspense fallback={<GlobePlaceholder />}>
-                      <LazyMentamarkGlobe />
-                    </Suspense>
-                  ) : (
-                    <GlobePlaceholder />
-                  )}
+                  <div
+                    aria-hidden
+                    className="absolute inset-[12%] rounded-full bg-[#F5B335]/15 blur-3xl"
+                  />
+                  <div
+                    className="relative h-full w-full"
+                    style={{
+                      maskImage: "radial-gradient(circle at center, #000 56%, transparent 74%)",
+                      WebkitMaskImage: "radial-gradient(circle at center, #000 56%, transparent 74%)",
+                    }}
+                  >
+                    <HeroGlobe live={liveSlot === "mobile"} />
+                  </div>
                 </div>
               </div>
             </div>
 
             {/* Bottom Architectural Anchor Strip */}
-            <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-white/12 pt-5 text-[11px] uppercase tracking-[0.16em] text-[#CBD5E1]/75 lg:mt-12">
+            <div data-globe-avoid className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-white/12 pt-5 text-[11px] uppercase tracking-[0.16em] text-[#CBD5E1]/75 lg:mt-12">
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                 <span className="font-semibold text-[#F5B335]">
                   UAE Supervisory Alignment
                 </span>
-                <span>CBUAE · DFSA · FSRA · VARA · SCA · MOE</span>
+                <span>CBUAE · DFSA · FSRA · VARA · CMA · MOE</span>
               </div>
               <a
                 href="#credentials"
@@ -204,31 +196,25 @@ function Home() {
 
         {/* ─── Sections 2, 3 & 4: Shared Light Silk Shader Backdrop ── */}
         <div className="relative overflow-x-clip bg-[#F6F8FC]">
-          <SilkShaderCanvas
-            variant="light"
-            className="pointer-events-none absolute inset-0 z-0 h-full w-full"
-          />
-          <div data-globe-hide>
+          <div aria-hidden className="pointer-events-none absolute inset-0 z-0">
+            <SilkBackdrop variant="light" className="absolute inset-0 h-full w-full" />
+            <div className="sticky top-0 h-screen w-full overflow-hidden">
+              <SilkShaderCanvas
+                variant="light"
+                desktopOnly
+                slotId="home-light-silk"
+                slotPriority={50}
+                className="h-full w-full"
+              />
+            </div>
+          </div>
+          <div data-globe-stop="credentials">
             <CredentialsSection />
           </div>
-          <div className="relative">
-            <div
-              className="pointer-events-none absolute left-[6vw] top-24 h-40 w-40"
-              data-globe-dock
-              data-globe-scale="0.72"
-              data-globe-y="50"
-              aria-hidden
-            />
+          <div data-globe-stop="services">
             <ComplianceServicesSection />
           </div>
-          <div className="relative">
-            <div
-              className="pointer-events-none absolute right-[6vw] top-24 h-40 w-40"
-              data-globe-dock
-              data-globe-scale="0.78"
-              data-globe-y="50"
-              aria-hidden
-            />
+          <div data-globe-stop="engagement">
             <Suspense fallback={<div className="min-h-[600px]" />}>
               <LazyEngagementStackSection />
             </Suspense>
@@ -238,7 +224,7 @@ function Home() {
       </div>
 
       {/* ─── Regulatory matrix (globe has faded out above) ── */}
-      <RegulatoryMatrix />
+      <RegulatoryBand />
 
       {/* ─── Team ─────────────────────────────────────────── */}
       <TeamGrid />
