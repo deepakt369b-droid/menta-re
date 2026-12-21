@@ -59,7 +59,8 @@ Copy [`.env.example`](../.env.example) to `.env` for Homedroid/local dev (never 
    ```bash
    npm run start:homedroid
    ```
-   - `start:homedroid` checks `process.versions.node >= 22.13.0` and binds `.output/server/index.mjs` on `HOST=127.0.0.1 PORT=3000`.
+   - `start:homedroid` checks `process.versions.node >= 22.13.0` and binds `.output/server/index.mjs` on `HOST=0.0.0.0 PORT=3000` by default (override with `HOST=127.0.0.1` when running strictly behind a local reverse proxy).
+   - Always stop the running server before running `npm run build:homedroid` (or rebuild into a separate release folder) so a live process does not hit `MODULE_NOT_FOUND` / `ENOENT` on replaced `.output/` chunks.
    - Before switching production traffic to Cloudflare Workers, change the **Media Storage Provider** in `/admin/settings` from `Local Disk` to **Cloudflare R2**, **Cloudinary**, **ImageKit**, or **S3-Compatible**.
 
 ---

@@ -13,7 +13,7 @@
     "build:dev": "vite build --mode development",
     "preview": "vite preview",
     "start": "node .output/server/index.mjs",
-    "start:homedroid": "node -e \"const [M,m]=process.versions.node.split('.').map(Number);if(M<22||(M===22&&m<13)){console.error('[homedroid] Node >=22.13.0 required for node:sqlite (found '+process.versions.node+')');process.exit(1)}\" && NODE_ENV=production HOST=127.0.0.1 PORT=3000 node .output/server/index.mjs",
+    "start:homedroid": "node -e \"const [M,m]=process.versions.node.split('.').map(Number);if(M<22||(M===22&&m<13)){console.error('[homedroid] Node >=22.13.0 required for node:sqlite (found '+process.versions.node+')');process.exit(1)}\" && NODE_ENV=production HOST=${HOST:-0.0.0.0} PORT=${PORT:-3000} node .output/server/index.mjs",
     "db:migrate": "node scripts/migrate-sqlite.mjs",
     "admin:seed": "node scripts/seed-admin.mjs",
     "lint": "eslint .",
