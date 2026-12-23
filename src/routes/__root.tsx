@@ -99,7 +99,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         content: s?.site_description ?? "UAE regulatory compliance and risk advisory.",
       },
       { name: "author", content: "Méntämark Global Consulting FZC LLC" },
-      { name: "theme-color", content: "#0C1440" },
+      { name: "theme-color", content: "#2E368E" },
       { property: "og:site_name", content: "Méntämark Global Consulting" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -112,20 +112,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       meta,
       links: [
         { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
-        {
-          rel: "preload",
-          as: "font",
-          type: "font/woff2",
-          href: "/fonts/playfair-display-normal.woff2",
-          crossOrigin: "anonymous",
-        },
-        {
-          rel: "preload",
-          as: "font",
-          type: "font/woff2",
-          href: "/fonts/playfair-display-italic.woff2",
-          crossOrigin: "anonymous",
-        },
         {
           rel: "preload",
           as: "font",

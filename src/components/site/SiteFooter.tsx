@@ -1,6 +1,5 @@
 import { Link } from "@tanstack/react-router";
 import { company } from "@/lib/content";
-import { SilkBackdrop } from "./SilkBackdrop";
 
 const COMPANY_LINKS = [
   { label: "Home", to: "/" },
@@ -86,28 +85,7 @@ export function SiteFooter({ settings }: { settings?: FooterSocialSettings } = {
     .filter((s) => isValidSocialHref(s.href));
 
   return (
-    <footer className="relative overflow-hidden bg-[#0A0E26] text-ink-foreground">
-      <SilkBackdrop variant="dark" className="pointer-events-none absolute inset-0 z-0 h-full w-full" />
-      {/* Legibility scrim — light enough that the gradient visibly breathes */}
-      <div
-        aria-hidden
-        className="absolute inset-0 z-[1]"
-        style={{
-          background:
-            "linear-gradient(180deg, rgba(10,14,38,0.42) 0%, rgba(10,14,38,0.16) 50%, rgba(10,14,38,0.6) 100%)",
-        }}
-      />
-      {/* One warm accent glow, low right — brand amber, barely there */}
-      <div
-        aria-hidden
-        className="absolute -right-32 bottom-24 z-[1] h-[420px] w-[520px] rounded-full"
-        style={{
-          background:
-            "radial-gradient(closest-side, rgba(245,179,53,0.16), rgba(38,50,124,0.12) 60%, transparent)",
-          filter: "blur(24px)",
-        }}
-      />
-
+    <footer className="relative overflow-hidden bg-brand-deep text-ink-foreground">
       <div className="container-x relative z-10 pb-s4 pt-s6 lg:pb-s5 lg:pt-s7">
         {/* Tagline + socials stacked above the single CTA */}
         <div className="grid gap-8 lg:grid-cols-12 lg:items-end">
@@ -187,7 +165,6 @@ export function SiteFooter({ settings }: { settings?: FooterSocialSettings } = {
           </div>
         </div>
 
-        {/* Giant 3D-glass wordmark — same glass-glyph language as the globe */}
         <p
           className="footer-wordmark mt-s5 select-none text-center text-[clamp(2.75rem,13vw,12rem)] lg:mt-s6"
           aria-hidden
@@ -209,19 +186,19 @@ export function SiteFooter({ settings }: { settings?: FooterSocialSettings } = {
                 const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
                 window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
               }}
-              className="link-underline inline-flex min-h-[44px] items-center text-ink-muted transition-colors hover:text-[#F5B335] md:hidden"
+              className="link-underline inline-flex min-h-[44px] items-center text-ink-muted transition-colors hover:text-signal md:hidden"
             >
               Back to top
             </button>
             <Link
               to="/privacy"
-              className="link-underline inline-flex min-h-[44px] items-center text-ink-muted transition-colors hover:text-[#F5B335]"
+              className="link-underline inline-flex min-h-[44px] items-center text-ink-muted transition-colors hover:text-signal"
             >
               Privacy Policy
             </Link>
             <Link
               to="/terms"
-              className="link-underline inline-flex min-h-[44px] items-center text-ink-muted transition-colors hover:text-[#F5B335]"
+              className="link-underline inline-flex min-h-[44px] items-center text-ink-muted transition-colors hover:text-signal"
             >
               Terms &amp; Conditions
             </Link>
@@ -231,7 +208,7 @@ export function SiteFooter({ settings }: { settings?: FooterSocialSettings } = {
                 href="https://algoplusit.com/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="link-underline inline-flex min-h-[44px] items-center text-ink-muted hover:text-[#F5B335]"
+                className="link-underline inline-flex min-h-[44px] items-center text-ink-muted hover:text-signal"
               >
                 www.algoplusit.com
               </a>

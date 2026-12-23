@@ -1,9 +1,10 @@
 # DESIGN
 
-Tokens in `src/styles.css` (oklch). Palette: brand #004d49, brand-deep #002a28, primary #068466, ink #000000, background #ffffff, signal #05d893. Roboto (300/400/500/700). Spacing s1–s8 = 8.32–127.64px. Radii 2 / 8.32 / 16.64 / 33.28px. Durations 200/250ms.
-Unslop: no gradients, orbs, emojis, sparkles or icon-in-circle grids. Numbered editorial lists, hairline dividers, black editorial bands.
-Editorial direction: exact, composed, accountable. Pages use quiet document references, ruled ledgers and chapter numbers inspired by supervisory working papers. `.doc-ref` is sentence-case metadata with tabular figures; avoid repeated uppercase micro-labels and equal-card grids.
-Page composition: the supplied silver globe and UAE supervisory register are the two rich visual moments. Other sections stay typographic and content-led, with varied service, engagement, sector, leadership and article layouts.
+Tokens in `src/styles.css`. Palette from the company profile PDF only: brand #2E368E, brand-deep #1D2366, signal #FAAF3B, signal-deep #E28C06, secondary #F3F4FA, border #E6E7F2, foreground #1F2433, muted #4D4E4E, background #FFFFFF. Public components use tokens, never raw hex (`src/test/brand-tokens.test.ts`). Amber text only on indigo; text on amber is dark ink. No animated silk shaders.
+No gradients, glows, frosted glass, coloured shadows, slanted tabs, side-stripe cards, eyebrow labels, dot-joined labels, arrows on buttons or two-colour headlines (`src/test/template-tells.test.ts`). Numbers appear only on real sequences.
+Motion: the scroll position is the timeline. Home uses pinned scenes, `/services` and `/uae-regulators` use photo chapters, `/gallery` uses the programme reel. Upright phones and tablets get their own layout of each scene (`phone:` variant): the visual stays on screen and the content moves past it. On other phone pages a photograph holds still while its text slides over it (`.cover-under`, `.cover-over`). Landscape phones, very short screens and reduced motion get a full, unpinned layout.
+Photographs: set the focal point for both the tall desktop crop and the wide phone crop, and look at both. Stock people are never named as staff.
+Page composition: flat brand colour, grids and photography. The home hero holds the globe, which moves once to a dock beside the supervisor list. Headings are Plus Jakarta Sans 700, body text Roboto; no italics, uppercase tracked labels or slanted shapes; corners 4px or less. Amber is for button fills, small accents and text on indigo, never text on a light surface.
 Reference credit: audit method informed by Unslop by Damir Sokolovsky (@heydamir), CC BY 4.0, and UI/UX Pro Max design guidance.
 States: `.btn` / `.field` utilities define default, hover, focus-visible, active, disabled, loading (`aria-busy`), error (`aria-invalid`).
 
@@ -32,3 +33,9 @@ Applied to:
 ## Reduced motion & scrollbars
 
 Scrollbar styling is presentational only; it must not animate or move under `prefers-reduced-motion: reduce`. Scrollbar geometry remains stable.
+
+## Navbar
+
+- Glass belongs to the navbar only: `.nav-glass` in `src/styles.css`, used by `SiteHeader`. `nav-glass.test.ts` checks that white labels keep 4.5:1 over a white page, so change `--glass-tint`, `--glass-dim` and `--glass-drop` together with that test.
+- The bar ends 62px from the top, inside the 4rem that sticky content allows for it.
+- New icon: add a model to `scripts/render-nav-icons.mjs`, run it, then add the name to `src/components/site/nav-items.ts`.

@@ -74,37 +74,20 @@ export function ScopeProposalModal({ service, onClose }: ScopeProposalModalProps
       aria-labelledby="scope-proposal-title"
     >
       {/* Backdrop */}
-      <div
-        className="fixed inset-0 bg-[#070E2E]/70 backdrop-blur-[3px]"
-        onClick={onClose}
-        aria-hidden
-      />
+      <div className="fixed inset-0 bg-brand-deep/80" onClick={onClose} aria-hidden />
 
       {/* Modal Card */}
       <div
         ref={dialogRef}
         tabIndex={-1}
         data-lenis-prevent
-        className="relative z-10 max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-[14px] border border-[#CBD5E1] bg-white shadow-[0_24px_60px_-15px_rgba(7,14,46,0.55)] outline-none scrollbar-y"
+        className="relative z-10 max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded border border-border bg-white outline-none scrollbar-y"
       >
-        {/* Royal-Navy Top Header */}
-        <div className="relative bg-[#0C1440] px-6 py-5 text-white sm:px-8">
-          <span
-            style={{
-              clipPath: "polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%)",
-            }}
-            className="absolute left-6 top-0 h-[8px] w-[72px] bg-[#F5B335] sm:left-8"
-            aria-hidden
-          />
-          <div className="flex items-start justify-between gap-4 pt-2">
+        {/* Header */}
+        <div className="relative bg-brand px-6 py-5 text-white sm:px-8">
+          <div className="flex items-center justify-between gap-4">
             <div>
-              <p className="font-jakarta text-xs font-semibold text-[#F5B335]">
-                Scope proposal request
-              </p>
-              <h2
-                id="scope-proposal-title"
-                className="font-editorial mt-1 text-2xl font-semibold text-white"
-              >
+              <h2 id="scope-proposal-title" className="text-2xl leading-tight text-white">
                 Request a tailored scope
               </h2>
             </div>
@@ -112,7 +95,7 @@ export function ScopeProposalModal({ service, onClose }: ScopeProposalModalProps
               type="button"
               onClick={onClose}
               aria-label="Close modal"
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[6px] text-[#CBD5E1] transition-colors hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded text-ink-muted transition-colors hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
             >
               <Close size={20} />
             </button>
@@ -121,14 +104,10 @@ export function ScopeProposalModal({ service, onClose }: ScopeProposalModalProps
 
         {/* Guided 4-step Questionnaire Body */}
         <div className="p-6 sm:p-8">
-          <EnquiryQuestionnaire
-            serviceSlug={service.title}
-            variant="modal"
-            onClose={onClose}
-          />
+          <EnquiryQuestionnaire serviceSlug={service.title} variant="modal" onClose={onClose} />
 
           {/* Direct Contact Strip */}
-          <address className="mt-6 flex flex-wrap justify-center gap-x-5 border-t border-[#E2E8F0] pt-2 font-jakarta text-xs not-italic text-[#475569]">
+          <address className="mt-6 flex flex-wrap justify-center gap-x-5 border-t border-border pt-2 font-jakarta text-xs not-italic text-muted-foreground">
             {[
               { label: company.email, href: `mailto:${company.email}` },
               ...company.phones.map((p) => ({ label: p.label, href: `tel:${p.href}` })),
@@ -136,7 +115,7 @@ export function ScopeProposalModal({ service, onClose }: ScopeProposalModalProps
               <a
                 key={c.href}
                 href={c.href}
-                className="inline-flex min-h-[44px] items-center hover:text-[#0C1440]"
+                className="inline-flex min-h-[44px] items-center hover:text-brand"
               >
                 {c.label}
               </a>

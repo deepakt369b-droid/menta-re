@@ -1,4 +1,5 @@
 import { useEffect, type RefObject } from "react";
+import { globePose, type Box } from "./globe-path";
 
 const motionQuery = "(prefers-reduced-motion: no-preference)";
 const desktopQuery = "(min-width: 1024px)";
@@ -28,7 +29,7 @@ export function useScrollMotion(scope: RefObject<HTMLElement | null>, deps: unkn
             gsap.fromTo(
               words,
               { opacity: 0.85, y: 12 },
-              { opacity: 1, y: 0, stagger: 0.035, duration: 0.45, ease: "power2.out" },
+              { opacity: 1, y: 0, stagger: 0.035, duration: 0.5, ease: "power2.out" },
             );
           } else {
             gsap.fromTo(
@@ -82,15 +83,16 @@ export function useScrollMotion(scope: RefObject<HTMLElement | null>, deps: unkn
             if (counter) counter.textContent = initialCounter;
           });
         });
+        const drift = window.innerWidth < 1024 ? { by: 8, scale: 1.2 } : { by: 3, scale: 1.07 };
         root.querySelectorAll<HTMLElement>("[data-parallax]").forEach((frame) => {
           const img = frame.querySelector("img");
           if (img)
             gsap.fromTo(
               img,
-              { yPercent: -3, scale: 1.07 },
+              { yPercent: -drift.by, scale: drift.scale },
               {
-                yPercent: 3,
-                scale: 1.07,
+                yPercent: drift.by,
+                scale: drift.scale,
                 ease: "none",
                 scrollTrigger: {
                   trigger: frame,
@@ -188,7 +190,7 @@ export function useScrollMotion(scope: RefObject<HTMLElement | null>, deps: unkn
             {
               y: 0,
               opacity: 1,
-              duration: 0.45,
+              duration: 0.5,
               ease: "power3.out",
               stagger: 0.04,
               scrollTrigger: { trigger: list, start: "top 88%", once: true },
@@ -197,13 +199,27 @@ export function useScrollMotion(scope: RefObject<HTMLElement | null>, deps: unkn
         });
         // Hero headline: wipe up from the baseline.
         root.querySelectorAll<HTMLElement>("[data-clip]").forEach((el) => {
+          const image = el.querySelector("img");
+          // Photographs: below 1024px they are simply shown.
+          if (image && compact) return;
+          if (image)
+            gsap.fromTo(
+              image,
+              { scale: 1.06 },
+              {
+                scale: 1,
+                duration: 0.7,
+                ease: "power3.out",
+                scrollTrigger: { trigger: el, start: "top 95%", once: true },
+              },
+            );
           gsap.fromTo(
             el,
             { clipPath: "inset(0 0 100% 0)", y: 20 },
             {
               clipPath: "inset(0 0 0% 0)",
               y: 0,
-              duration: 0.8,
+              duration: 0.7,
               ease: "power4.out",
               scrollTrigger: { trigger: el, start: "top 95%", once: true },
             },
@@ -242,6 +258,8 @@ export function useScrollMotion(scope: RefObject<HTMLElement | null>, deps: unkn
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps);
 }
+
+export { useScene } from "./scene";
 
 /** Native WebKit scrolling avoids competing with Safari's own momentum/compositing. */
 let smoothScroller: { start: () => void; stop: () => void } | null = null;
@@ -314,175 +332,76 @@ export function useLenis() {
 
 type Gsap = typeof import("gsap").gsap;
 type ScrollTriggerStatic = typeof import("gsap/ScrollTrigger").ScrollTrigger;
-type GlobeKey = { at: number; cx: number; scale: number; opacity: number };
-type TextBox = { left: number; right: number; top: number; bottom: number };
 
-/** Sphere radius as a share of the globe box, padded for the wordmark ring. */
-const GLOBE_CLEAR_RADIUS = 0.4;
-const GLOBE_TEXT_OPACITY = 0.12;
-const GLOBE_TEXT_FEATHER_PX = 48;
-
-/** Line boxes of text that is not on an opaque card, in document coordinates. */
-function measureUncardedText(root: HTMLElement): TextBox[] {
-  const boxes: TextBox[] = [];
-  const range = document.createRange();
-  root.querySelectorAll<HTMLElement>("[data-globe-avoid]").forEach((el) => {
-    range.selectNodeContents(el);
-    for (const r of Array.from(range.getClientRects())) {
-      if (r.width < 2 || r.height < 2) continue;
-      boxes.push({
-        left: r.left,
-        right: r.right,
-        top: r.top + window.scrollY,
-        bottom: r.bottom + window.scrollY,
-      });
-    }
-  });
-  return boxes;
-}
-
-function globeKeyframes(root: HTMLElement): GlobeKey[] | null {
-  const stop = (name: string) => root.querySelector<HTMLElement>(`[data-globe-stop="${name}"]`);
-  const credentials = stop("credentials");
-  const services = stop("services");
-  const engagement = stop("engagement");
-  const fade = root.querySelector<HTMLElement>("[data-globe-fade]");
-  if (!credentials || !services || !engagement || !fade) return null;
-
-  const top = (el: Element) => el.getBoundingClientRect().top + window.scrollY;
-  const vw = document.documentElement.clientWidth;
-  const vh = window.innerHeight;
-  const c = top(credentials);
-  const s = top(services);
-  const e = top(engagement);
-  const f = top(fade);
-  const right = vw * 0.955;
-  const left = vw * 0.045;
-  const half = vh * 0.5;
-
-  return [
-    { at: c - vh * 0.6, cx: -1, scale: 1, opacity: 1 },
-    { at: c - vh * 0.28, cx: vw * 0.93, scale: 0.6, opacity: 0.95 },
-    { at: c - vh * 0.08, cx: vw * 0.9, scale: 0.65, opacity: 0.95 },
-    { at: s - half + 120, cx: left, scale: 0.72, opacity: 0.92 },
-    { at: e - half - 170, cx: left, scale: 0.72, opacity: 0.92 },
-    { at: e - half + 150, cx: right, scale: 0.78, opacity: 0.92 },
-    { at: f - vh - 260, cx: right, scale: 0.78, opacity: 0.92 },
-    { at: f - vh * 0.75, cx: right, scale: 0.78, opacity: 0 },
-  ];
-}
-
-function mountGlobeTravel(
-  gsap: Gsap,
-  ScrollTrigger: ScrollTriggerStatic,
-  root: HTMLElement,
-  globeEl: HTMLElement,
-): () => void {
-  const dimEl = globeEl.querySelector<HTMLElement>("[data-globe-dim]");
-  let timeline: ReturnType<Gsap["timeline"]> | null = null;
-  let text: TextBox[] = [];
-  // Untransformed centre and size of the globe box while its stage is stuck.
-  let home = { cx: 0, cy: 0, size: 0 };
-
-  const dimBehindText = () => {
-    if (!dimEl) return;
-    const scale = Number(gsap.getProperty(globeEl, "scale")) || 1;
-    const cx = home.cx + Number(gsap.getProperty(globeEl, "x"));
-    const cy = home.cy + Number(gsap.getProperty(globeEl, "y"));
-    const radius = home.size * GLOBE_CLEAR_RADIUS * scale;
-    let gap = GLOBE_TEXT_FEATHER_PX;
-    for (const box of text) {
-      const dx = Math.max(box.left - cx, 0, cx - box.right);
-      const dy = Math.max(box.top - window.scrollY - cy, 0, cy - (box.bottom - window.scrollY));
-      gap = Math.min(gap, Math.hypot(dx, dy) - radius);
-      if (gap <= 0) break;
-    }
-    const clear = Math.max(gap, 0) / GLOBE_TEXT_FEATHER_PX;
-    dimEl.style.opacity = String(GLOBE_TEXT_OPACITY + (1 - GLOBE_TEXT_OPACITY) * clear);
-  };
-
-  const build = () => {
-    timeline?.scrollTrigger?.kill();
-    timeline?.kill();
-    gsap.set(globeEl, { clearProps: "transform,opacity" });
-    const keys = globeKeyframes(root);
-    const stage = globeEl.parentElement;
-    if (!keys || !stage) return;
-
-    const rect = globeEl.getBoundingClientRect();
-    const stageTop = stage.getBoundingClientRect().top;
-    home = { cx: rect.left + rect.width / 2, cy: rect.top - stageTop + rect.height / 2, size: rect.width };
-    text = measureUncardedText(root);
-
-    const first = keys[0]!;
-    const last = keys[keys.length - 1]!;
-    timeline = gsap.timeline({
-      onUpdate: dimBehindText,
-      scrollTrigger: {
-        start: () => Math.max(first.at, 0),
-        end: () => Math.max(last.at, 1),
-        scrub: 0.5,
-      },
-    });
-    const origin = Math.max(first.at, 0);
-    let previous = { at: origin, x: 0, scale: 1, opacity: 1 };
-    for (const key of keys.slice(1)) {
-      const at = Math.max(key.at, previous.at + 1);
-      const next = { at, x: key.cx - home.cx, scale: key.scale, opacity: key.opacity };
-      timeline.fromTo(
-        globeEl,
-        { x: previous.x, scale: previous.scale, opacity: previous.opacity },
-        {
-          x: next.x,
-          scale: next.scale,
-          opacity: next.opacity,
-          duration: at - previous.at,
-          ease: "sine.inOut",
-          immediateRender: false,
-        },
-        previous.at - origin,
-      );
-      previous = next;
-    }
-    dimBehindText();
-  };
-
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  let size = "";
-  const schedule = () => {
-    clearTimeout(timer);
-    timer = setTimeout(() => {
-      build();
-      ScrollTrigger.refresh();
-    }, 150);
-  };
-  // Lazy sections (the engagement deck) and resizes change every stop.
-  const observer = new ResizeObserver(() => {
-    const next = `${root.offsetWidth}x${root.offsetHeight}x${window.innerHeight}`;
-    if (next === size) return;
-    size = next;
-    schedule();
-  });
-  build();
-  observer.observe(root);
-  window.addEventListener("resize", schedule, { passive: true });
-  window.addEventListener("scroll", dimBehindText, { passive: true });
-
-  return () => {
-    clearTimeout(timer);
-    observer.disconnect();
-    window.removeEventListener("resize", schedule);
-    window.removeEventListener("scroll", dimBehindText);
-    timeline?.scrollTrigger?.kill();
-    timeline?.kill();
-    gsap.set(globeEl, { clearProps: "transform,opacity" });
-    dimEl?.style.removeProperty("opacity");
+/** A slot's box in page coordinates, so the pose does not depend on scroll. */
+function pageBox(el: Element): Box {
+  const rect = el.getBoundingClientRect();
+  return {
+    left: rect.left + window.scrollX,
+    top: rect.top + window.scrollY,
+    width: rect.width,
+    height: rect.height,
   };
 }
 
 /**
- * Globe scroll link: fades the globe in once, then a custom event
- * "globe-scroll-velocity" fires on window with the scroll velocity (px/s).
+ * One move from the hero slot to the dock, linked to scroll. The globe then
+ * rests in the dock and scrolls away with that section.
+ */
+function mountGlobePath(
+  gsap: Gsap,
+  ScrollTrigger: ScrollTriggerStatic,
+  root: HTMLElement,
+): (() => void) | undefined {
+  const hero = root.querySelector<HTMLElement>('[data-globe-slot="hero"]');
+  const dock = root.querySelector<HTMLElement>('[data-globe-slot="dock"]');
+  const globe = hero?.querySelector<HTMLElement>("[data-globe]");
+  if (!hero || !dock || !globe) return;
+
+  const apply = ({ progress }: { progress: number }) =>
+    gsap.set(globe, globePose(pageBox(hero), pageBox(dock), progress));
+
+  const trigger = ScrollTrigger.create({
+    start: 0,
+    // Arrive as the dock reaches the middle of the screen.
+    end: () => {
+      const box = pageBox(dock);
+      return Math.max(box.top + box.height / 2 - window.innerHeight / 2, 1);
+    },
+    onUpdate: apply,
+    onRefresh: apply,
+  });
+
+  // The dock is sticky, so once there the globe has to follow it down the section.
+  const follow = ScrollTrigger.create({
+    trigger: dock.parentElement,
+    start: "top bottom",
+    end: "bottom top",
+    onUpdate: () => {
+      if (trigger.progress === 1) apply({ progress: 1 });
+    },
+  });
+
+  // Lazy sections, fonts and resizes move the slots.
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const observer = new ResizeObserver(() => {
+    clearTimeout(timer);
+    timer = setTimeout(() => ScrollTrigger.refresh(), 150);
+  });
+  observer.observe(root);
+
+  return () => {
+    clearTimeout(timer);
+    observer.disconnect();
+    trigger.kill();
+    follow.kill();
+    gsap.set(globe, { clearProps: "transform" });
+  };
+}
+
+/**
+ * Globe scroll link: the path from hero to dock, plus a "globe-scroll-velocity"
+ * event on window carrying the scroll velocity (px/s).
  */
 export function useGlobeJourney(scope: RefObject<HTMLElement | null>) {
   useEffect(() => {
@@ -498,26 +417,11 @@ export function useGlobeJourney(scope: RefObject<HTMLElement | null>) {
       if (cancelled) return;
       gsap.registerPlugin(ScrollTrigger);
 
-      // CSS-based entrance fade (desktop overlay globe only; skip the inline
-      // mobile globe). GSAP owns opacity from here on, so drop the inline value.
-      const globeEl = root.querySelector<HTMLElement>("[data-globe-overlay] [data-globe]");
-      if (globeEl) {
-        globeEl.style.opacity = "0";
-        globeEl.style.transition = "opacity 0.8s ease";
-        requestAnimationFrame(() => {
-          if (!cancelled && globeEl.isConnected) {
-            globeEl.style.transition = "";
-            globeEl.style.opacity = "";
-          }
-        });
-      }
-
       const mm = gsap.matchMedia(root);
       cleanup = () => mm.revert();
 
       mm.add({ motion: motionQuery, desktop: desktopQuery }, (context) => {
         if (!context.conditions?.["motion"]) return;
-        if (!globeEl) return;
 
         // Page-wide trigger: only its velocity matters (spin boost).
         ScrollTrigger.create({
@@ -530,12 +434,11 @@ export function useGlobeJourney(scope: RefObject<HTMLElement | null>) {
           },
         });
 
-        // Desktop: the globe travels behind the page content (overlay z-5,
-        // section content z-10). One scrubbed timeline owns x/y/scale/opacity,
-        // so its state depends only on scroll position. Never rotation.
-        if (!context.conditions["desktop"]) return;
-        if (!root.querySelector("[data-globe-overlay]")) return;
-        return mountGlobeTravel(gsap, ScrollTrigger, root, globeEl);
+        const saveData = (navigator as { connection?: { saveData?: boolean } }).connection
+          ?.saveData;
+        // Below 1024px the globe stays in the hero; data saver shows still images.
+        if (!context.conditions["desktop"] || saveData) return;
+        return mountGlobePath(gsap, ScrollTrigger, root);
       });
     })().catch(() => {
       cleanup();

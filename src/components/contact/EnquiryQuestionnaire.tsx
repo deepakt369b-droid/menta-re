@@ -1,15 +1,17 @@
-import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
-import { ArrowUpRight, CheckCircle } from "@/components/icons/nvidia";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+  type KeyboardEvent,
+  type ReactNode,
+} from "react";
+import { CheckCircle } from "@/components/icons/nvidia";
 import { SubmissionError } from "@/components/contact/SubmissionError";
 import { TurnstileWidget } from "@/components/contact/TurnstileWidget";
 import { services } from "@/lib/content";
 import { RECEIVED_MESSAGE, submitEnquiry } from "@/lib/enquirySubmit";
-import {
-  ENTITY_TYPES,
-  JURISDICTIONS,
-  inquirySchema,
-  type InquiryInput,
-} from "@/lib/validation";
+import { ENTITY_TYPES, JURISDICTIONS, inquirySchema, type InquiryInput } from "@/lib/validation";
 import { cn } from "@/lib/utils";
 
 const GENERAL = "General Advisory / Multi-Discipline";
@@ -40,7 +42,7 @@ type Draft = {
 type Errors = Partial<Record<string, string>>;
 
 const CONTROL =
-  "w-full min-h-[44px] rounded-[6px] border border-[#CBD5E1] bg-white px-3.5 py-2.5 font-jakarta text-base text-[#0C1440] transition-[border-color,box-shadow] duration-150 focus:outline-none focus-visible:border-[#1E2A68] focus-visible:ring-2 focus-visible:ring-[#F5B335] aria-[invalid=true]:border-[#B42318] disabled:opacity-60 motion-reduce:transition-none sm:text-sm";
+  "w-full min-h-[44px] rounded border border-border bg-white px-3.5 py-2.5 font-jakarta text-base text-brand transition-[border-color,box-shadow] duration-150 focus:outline-none focus-visible:border-brand-deep focus-visible:ring-2 focus-visible:ring-signal aria-[invalid=true]:border-[#B42318] disabled:opacity-60 motion-reduce:transition-none sm:text-sm";
 
 function resolveInitialService(serviceSlugOrTitle?: string): string {
   if (!serviceSlugOrTitle) return "";
@@ -57,15 +59,15 @@ function GoldProgress({ step }: { step: QuestionnaireStep }) {
 
   return (
     <div className="mb-6">
-      <div className="mb-2 flex items-center justify-between font-jakarta text-xs font-semibold text-[#1E2A68]">
+      <div className="mb-2 flex items-center justify-between font-jakarta text-xs font-semibold text-brand-deep">
         <span>{label}</span>
-        <span className="tabular-nums text-[#475569]">
+        <span className="tabular-nums text-muted-foreground">
           {step === 4 ? "Complete" : `${Math.round(ratio * 100)}%`}
         </span>
       </div>
-      <div className="h-[2px] w-full overflow-hidden rounded-full bg-[#E2E8F0]">
+      <div className="h-[2px] w-full overflow-hidden rounded-full bg-border">
         <div
-          className="h-full w-full origin-left bg-[#F5B335] transition-transform duration-300 ease-out motion-reduce:transition-none"
+          className="h-full w-full origin-left bg-signal transition-transform duration-300 ease-out motion-reduce:transition-none"
           style={{ transform: `scaleX(${ratio})` }}
         />
       </div>
@@ -90,7 +92,7 @@ function Field({
     <div className={wide ? "min-w-0 sm:col-span-2" : "min-w-0"}>
       <label
         htmlFor={name}
-        className="mb-1.5 block font-jakarta text-[13px] font-semibold text-[#1E2A68]"
+        className="mb-1.5 block font-jakarta text-[13px] font-semibold text-brand-deep"
       >
         {label}
       </label>
@@ -131,11 +133,11 @@ function EntityStep({
       <h3
         ref={headingRef}
         tabIndex={-1}
-        className="font-editorial text-balance text-2xl font-semibold text-[#0C1440] outline-none lg:text-[26px]"
+        className="font-jakarta text-balance text-2xl font-bold text-brand outline-none lg:text-[26px]"
       >
         What type of regulated entity are you?
       </h3>
-      <p className="mt-2 font-jakarta text-pretty text-sm text-[#475569]">
+      <p className="mt-2 font-jakarta text-pretty text-sm text-muted-foreground">
         Select your primary classification so we align our scope to the right supervisory framework.
       </p>
 
@@ -155,10 +157,10 @@ function EntityStep({
               aria-checked={selected}
               onClick={() => onChange(type)}
               className={cn(
-                "flex min-h-[56px] flex-col items-start justify-center rounded-[10px] border p-4 text-left transition-[border-color,background-color] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5B335]",
+                "flex min-h-[56px] flex-col items-start justify-center rounded border p-4 text-left transition-[border-color,background-color] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal",
                 selected
-                  ? "border-[#0C1440] bg-[#0C1440] text-white"
-                  : "border-[#CBD5E1] bg-white text-[#0C1440] hover:border-[#1E2A68]",
+                  ? "border-brand bg-brand text-white"
+                  : "border-border bg-white text-brand hover:border-brand-deep",
               )}
             >
               <span className="flex w-full items-center justify-between gap-2 font-jakarta text-sm font-semibold">
@@ -167,14 +169,14 @@ function EntityStep({
                   aria-hidden
                   className={cn(
                     "size-3.5 rounded-full border",
-                    selected ? "border-[#F5B335] bg-[#F5B335]" : "border-[#94A3B8]",
+                    selected ? "border-signal bg-signal" : "border-muted-foreground",
                   )}
                 />
               </span>
               <span
                 className={cn(
                   "mt-1 font-jakarta text-xs leading-relaxed",
-                  selected ? "text-[#CBD5E1]" : "text-[#475569]",
+                  selected ? "text-ink-muted" : "text-muted-foreground",
                 )}
               >
                 {ENTITY_DESCRIPTIONS[type]}
@@ -188,11 +190,10 @@ function EntityStep({
         <button
           type="button"
           onClick={onNext}
-          className="inline-flex min-h-[48px] -skew-x-[14deg] items-center rounded-[3px] bg-[#F5B335] px-7 text-[#0C1440] transition-colors hover:bg-[#E5A424] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E2A68]"
+          className="inline-flex min-h-[48px] items-center rounded-[3px] bg-signal px-7 text-foreground transition-colors hover:bg-signal-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-deep"
         >
-          <span className="inline-flex skew-x-[14deg] items-center gap-2 font-jakarta text-sm font-semibold">
+          <span className="inline-flex items-center gap-2 font-jakarta text-sm font-semibold">
             Continue
-            <ArrowUpRight size={16} aria-hidden />
           </span>
         </button>
       </div>
@@ -222,16 +223,16 @@ function ScopeStep({
       <h3
         ref={headingRef}
         tabIndex={-1}
-        className="font-editorial text-balance text-2xl font-semibold text-[#0C1440] outline-none lg:text-[26px]"
+        className="font-jakarta text-balance text-2xl font-bold text-brand outline-none lg:text-[26px]"
       >
         Which jurisdiction and discipline apply?
       </h3>
-      <p className="mt-2 font-jakarta text-pretty text-sm text-[#475569]">
+      <p className="mt-2 font-jakarta text-pretty text-sm text-muted-foreground">
         Choose where you are licensed and the advisory scope you are evaluating.
       </p>
 
       <div className="mt-5">
-        <p className="mb-2 font-jakarta text-[13px] font-semibold text-[#1E2A68]">Jurisdiction</p>
+        <p className="mb-2 font-jakarta text-[13px] font-semibold text-brand-deep">Jurisdiction</p>
         <div role="radiogroup" aria-label="Jurisdiction" className="flex flex-wrap gap-2">
           {JURISDICTIONS.map((j) => {
             const selected = jurisdiction === j;
@@ -243,10 +244,10 @@ function ScopeStep({
                 aria-checked={selected}
                 onClick={() => onJurisdiction(j)}
                 className={cn(
-                  "min-h-[44px] rounded-[6px] border px-3.5 font-jakarta text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5B335]",
+                  "min-h-[44px] rounded border px-3.5 font-jakarta text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal",
                   selected
-                    ? "border-[#0C1440] bg-[#0C1440] text-white"
-                    : "border-[#CBD5E1] bg-white text-[#1E2A68] hover:border-[#1E2A68]",
+                    ? "border-brand bg-brand text-white"
+                    : "border-border bg-white text-brand-deep hover:border-brand-deep",
                 )}
               >
                 {j}
@@ -259,7 +260,7 @@ function ScopeStep({
       <div className="mt-5">
         <label
           htmlFor="service-discipline"
-          className="mb-1.5 block font-jakarta text-[13px] font-semibold text-[#1E2A68]"
+          className="mb-1.5 block font-jakarta text-[13px] font-semibold text-brand-deep"
         >
           Service Discipline
         </label>
@@ -283,18 +284,17 @@ function ScopeStep({
         <button
           type="button"
           onClick={onBack}
-          className="min-h-[44px] rounded-[4px] border border-[#CBD5E1] bg-white px-5 font-jakarta text-sm font-semibold text-[#0C1440] transition-colors hover:border-[#1E2A68] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E2A68]"
+          className="min-h-[44px] rounded-[4px] border border-border bg-white px-5 font-jakarta text-sm font-semibold text-brand transition-colors hover:border-brand-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-deep"
         >
           Back
         </button>
         <button
           type="button"
           onClick={onNext}
-          className="inline-flex min-h-[48px] -skew-x-[14deg] items-center rounded-[3px] bg-[#F5B335] px-7 text-[#0C1440] transition-colors hover:bg-[#E5A424] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E2A68]"
+          className="inline-flex min-h-[48px] items-center rounded-[3px] bg-signal px-7 text-foreground transition-colors hover:bg-signal-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-deep"
         >
-          <span className="inline-flex skew-x-[14deg] items-center gap-2 font-jakarta text-sm font-semibold">
+          <span className="inline-flex items-center gap-2 font-jakarta text-sm font-semibold">
             Continue
-            <ArrowUpRight size={16} aria-hidden />
           </span>
         </button>
       </div>
@@ -315,30 +315,30 @@ function ConfirmationStep({
 }) {
   return (
     <div role="status" className="py-4">
-      <CheckCircle size={34} className="text-[#F5B335]" aria-hidden />
+      <CheckCircle size={34} className="text-signal" aria-hidden />
       <h3
         ref={headingRef}
         tabIndex={-1}
-        className="font-editorial mt-4 text-3xl font-semibold text-[#0C1440] outline-none"
+        className="font-jakarta mt-4 text-3xl font-bold text-brand outline-none"
       >
         Enquiry received
       </h3>
-      <p className="mt-3 max-w-xl font-jakarta text-pretty text-base leading-relaxed text-[#475569]">
+      <p className="mt-3 max-w-xl font-jakarta text-pretty text-base leading-relaxed text-muted-foreground">
         {RECEIVED_MESSAGE}
       </p>
 
-      <dl className="mt-6 grid gap-3 rounded-[10px] border border-[#E2E8F0] bg-[#F8FAFC] p-4 font-jakarta text-sm sm:grid-cols-3">
+      <dl className="mt-6 grid gap-3 rounded border border-border bg-secondary p-4 font-jakarta text-sm sm:grid-cols-3">
         <div>
-          <dt className="text-xs font-semibold text-[#475569]">Entity type</dt>
-          <dd className="mt-0.5 font-medium text-[#0C1440]">{draft.entity_type}</dd>
+          <dt className="text-xs font-semibold text-muted-foreground">Entity type</dt>
+          <dd className="mt-0.5 font-medium text-brand">{draft.entity_type}</dd>
         </div>
         <div>
-          <dt className="text-xs font-semibold text-[#475569]">Jurisdiction</dt>
-          <dd className="mt-0.5 font-medium text-[#0C1440]">{draft.jurisdiction}</dd>
+          <dt className="text-xs font-semibold text-muted-foreground">Jurisdiction</dt>
+          <dd className="mt-0.5 font-medium text-brand">{draft.jurisdiction}</dd>
         </div>
         <div>
-          <dt className="text-xs font-semibold text-[#475569]">Discipline</dt>
-          <dd className="mt-0.5 font-medium text-[#0C1440]">{draft.service || GENERAL}</dd>
+          <dt className="text-xs font-semibold text-muted-foreground">Discipline</dt>
+          <dd className="mt-0.5 font-medium text-brand">{draft.service || GENERAL}</dd>
         </div>
       </dl>
 
@@ -346,7 +346,7 @@ function ConfirmationStep({
         <button
           type="button"
           onClick={onClose}
-          className="mt-6 min-h-[44px] rounded-[4px] bg-[#0C1440] px-6 py-2.5 font-jakarta text-sm font-semibold text-white transition-colors hover:bg-[#1E2A68]"
+          className="mt-6 min-h-[44px] rounded-[4px] bg-brand px-6 py-2.5 font-jakarta text-sm font-semibold text-white transition-colors hover:bg-brand-deep"
         >
           Return to services
         </button>
@@ -478,13 +478,13 @@ export function EnquiryQuestionnaire({
           <h3
             ref={headingRef}
             tabIndex={-1}
-            className="font-editorial text-balance text-2xl font-semibold text-[#0C1440] outline-none lg:text-[26px]"
+            className="font-jakarta text-balance text-2xl font-bold text-brand outline-none lg:text-[26px]"
           >
             Where should our senior advisors reach you?
           </h3>
-          <p className="font-jakarta text-xs text-[#475569]">
-            Scope: {draft.entity_type} · {draft.jurisdiction}
-            {draft.service ? ` · ${draft.service}` : ""}
+          <p className="font-jakarta text-xs text-muted-foreground">
+            Scope:{" "}
+            {[draft.entity_type, draft.jurisdiction, draft.service].filter(Boolean).join(", ")}
           </p>
 
           <div className="grid gap-4 sm:grid-cols-2">
@@ -549,12 +549,7 @@ export function EnquiryQuestionnaire({
                 readOnly={loading}
               />
             </Field>
-            <Field
-              name="message"
-              label="Scope or Enquiry Details *"
-              error={errors["message"]}
-              wide
-            >
+            <Field name="message" label="Scope or Enquiry Details *" error={errors["message"]} wide>
               <textarea
                 id="message"
                 name="message"
@@ -594,7 +589,7 @@ export function EnquiryQuestionnaire({
               type="button"
               onClick={() => goTo(2)}
               disabled={loading}
-              className="min-h-[44px] rounded-[4px] border border-[#CBD5E1] bg-white px-5 font-jakarta text-sm font-semibold text-[#0C1440] transition-colors hover:border-[#1E2A68] disabled:opacity-60"
+              className="min-h-[44px] rounded-[4px] border border-border bg-white px-5 font-jakarta text-sm font-semibold text-brand transition-colors hover:border-brand-deep disabled:opacity-60"
             >
               Back
             </button>
@@ -602,11 +597,10 @@ export function EnquiryQuestionnaire({
               type="submit"
               disabled={loading}
               aria-busy={loading}
-              className="inline-flex min-h-[48px] -skew-x-[14deg] items-center rounded-[3px] bg-[#F5B335] px-7 text-[#0C1440] transition-[background-color,transform,opacity] duration-150 ease-out hover:bg-[#E5A424] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E2A68] active:scale-[0.96] disabled:opacity-60 motion-reduce:transition-none"
+              className="inline-flex min-h-[48px] items-center rounded-[3px] bg-signal px-7 text-foreground transition-[background-color,transform,opacity] duration-150 ease-out hover:bg-signal-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-deep active:scale-[0.96] disabled:opacity-60 motion-reduce:transition-none"
             >
-              <span className="inline-flex skew-x-[14deg] items-center gap-2 font-jakarta text-sm font-semibold">
+              <span className="inline-flex items-center gap-2 font-jakarta text-sm font-semibold">
                 {loading ? "Sending…" : "Send enquiry"}
-                {!loading && <ArrowUpRight size={16} aria-hidden />}
               </span>
             </button>
           </div>

@@ -3,7 +3,6 @@ import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { company } from "@/lib/content";
 import { CountUpStat, MaskedLineReveal, StaggerReveal } from "./MotionPrimitives";
-import { SilkShaderCanvas } from "./SilkShaderCanvas";
 import { SiteFooter } from "./SiteFooter";
 import { WhatsAppButton } from "./WhatsAppButton";
 
@@ -14,106 +13,6 @@ vi.mock("@tanstack/react-router", () => ({
     </a>
   ),
 }));
-
-describe("SilkShaderCanvas resize-without-blackout", () => {
-  afterEach(() => {
-    vi.restoreAllMocks();
-    vi.unstubAllGlobals();
-  });
-
-  it("skips redundant resizes and redraws synchronously when dimensions change", () => {
-    const drawArrays = vi.fn();
-    const viewport = vi.fn();
-    const loseContext = vi.fn();
-    const glMock = {
-      VERTEX_SHADER: 1,
-      FRAGMENT_SHADER: 2,
-      COMPILE_STATUS: 3,
-      LINK_STATUS: 4,
-      ARRAY_BUFFER: 5,
-      STATIC_DRAW: 6,
-      FLOAT: 7,
-      TRIANGLE_STRIP: 8,
-      createShader: () => ({}),
-      shaderSource: vi.fn(),
-      compileShader: vi.fn(),
-      getShaderParameter: () => true,
-      deleteShader: vi.fn(),
-      createProgram: () => ({}),
-      attachShader: vi.fn(),
-      linkProgram: vi.fn(),
-      getProgramParameter: () => true,
-      deleteProgram: vi.fn(),
-      createBuffer: () => ({}),
-      bindBuffer: vi.fn(),
-      bufferData: vi.fn(),
-      deleteBuffer: vi.fn(),
-      getAttribLocation: () => 0,
-      enableVertexAttribArray: vi.fn(),
-      vertexAttribPointer: vi.fn(),
-      getUniformLocation: () => ({}),
-      useProgram: vi.fn(),
-      uniform2f: vi.fn(),
-      uniform1f: vi.fn(),
-      viewport,
-      drawArrays,
-      getExtension: () => ({ loseContext }),
-    };
-
-    let roCallback: (() => void) | null = null;
-    vi.stubGlobal(
-      "ResizeObserver",
-      class {
-        constructor(cb: () => void) {
-          roCallback = cb;
-        }
-        observe = vi.fn();
-        disconnect = vi.fn();
-      },
-    );
-    vi.stubGlobal("matchMedia", () => ({
-      matches: false,
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-    }));
-    vi.stubGlobal("requestAnimationFrame", () => 1);
-    vi.stubGlobal("cancelAnimationFrame", vi.fn());
-
-    let width = 800;
-    let height = 400;
-    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(glMock as never);
-    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(() => ({
-      width,
-      height,
-      top: 0,
-      left: 0,
-      bottom: height,
-      right: width,
-      x: 0,
-      y: 0,
-      toJSON: () => ({}),
-    }));
-
-    const { unmount } = render(<SilkShaderCanvas variant="dark" />);
-    const initialDraws = drawArrays.mock.calls.length;
-    expect(initialDraws).toBeGreaterThanOrEqual(1);
-
-    // Triggering ResizeObserver with unchanged dimensions must not redraw/clear canvas
-    act(() => {
-      roCallback?.();
-    });
-    expect(drawArrays).toHaveBeenCalledTimes(initialDraws);
-
-    // Changing dimensions must trigger an immediate synchronous redraw in the same call
-    width = 960;
-    height = 520;
-    act(() => {
-      roCallback?.();
-    });
-    expect(drawArrays).toHaveBeenCalledTimes(initialDraws + 1);
-    unmount();
-  });
-});
 
 describe("MotionPrimitives failsafe and CountUpStat", () => {
   beforeEach(() => {
@@ -227,7 +126,10 @@ describe("Touch targets, clean footer & WhatsApp FAB safety", () => {
     const footer = container.querySelector("footer")!;
     expect(footer.textContent).not.toContain(company.disclaimer);
 
-    expect(screen.getByRole("link", { name: "Privacy Policy" })).toHaveAttribute("href", "/privacy");
+    expect(screen.getByRole("link", { name: "Privacy Policy" })).toHaveAttribute(
+      "href",
+      "/privacy",
+    );
     expect(screen.getByRole("link", { name: "Terms & Conditions" })).toHaveAttribute(
       "href",
       "/terms",

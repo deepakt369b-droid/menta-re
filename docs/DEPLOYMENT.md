@@ -105,14 +105,14 @@ Copy [`.env.example`](../.env.example) to `.env` for Homedroid/local dev (never 
 
 ## 5. Swapping Placeholder Images & Media Assets
 
-Placeholder images sit cleanly under `public/images/placeholders/` and are wired behind typed `ImageSlot` contracts (or overridden directly in `/admin`):
+Licensed stock images (see `public/images/CREDITS.md`) sit under `public/images/stock/` and are wired behind typed `ImageSlot` contracts (or overridden directly in `/admin`):
 
 | Section / Route | Local Placeholder File(s) | CMS Override Table / Screen |
 |---|---|---|
-| UAE Regulators bands (`/` & `/uae-regulators`) | `public/images/placeholders/regulators-financial.webp`<br>`public/images/placeholders/regulators-dnfbp.webp`<br>`public/images/placeholders/regulators-federal.webp`<br>`public/images/placeholders/regulators-sectors.webp` | Code `MATRIX_META` / `SECTORS_BAND_IMAGE` |
-| Services shaded visuals (`/services`, `/services/$slug`) | `public/images/services/*.webp` (8 files, one per discipline) | Code `ServicesDossierData.ts` |
-| Gallery Coverflow Deck (`/gallery`) | `public/images/placeholders/gallery-01.webp` … `gallery-08.webp` | `/admin/gallery` (`gallery_items`) |
-| Insights Masonry Grid (`/insights`) | `public/images/placeholders/insight-01.webp` … `insight-04.webp` | `/admin/posts` (`posts.cover_url`) |
-| Team Portraits (`/` & `/about`) | Leaders: transparent cutouts `public/images/team/<slug>.webp` (640x800); Chaudhry Zayed and the associates currently use stock placeholder cutouts (`chaudhry-zayed`, `aslesha-a`, `reeja-abraham`, `anju-francis`) to be replaced with real photos; members with no image at all render the faceted crest when `portrait_url` is null | `/admin/team` (`team_members.portrait_url`) |
+| UAE Regulators chapters (`/uae-regulators`) | `public/images/stock/regulators-financial.webp`<br>`public/images/stock/regulators-dnfbp.webp`<br>`public/images/stock/regulators-federal.webp`<br>`public/images/stock/regulators-sectors.webp` | Code `RegulatorChapters.tsx` |
+| Services photographs (`/services`, `/services/$slug`) | `public/images/services/*.webp` (8 files, one per discipline) | Code `serviceVisuals.ts` |
+| Gallery programme reel (`/gallery`) | `public/images/stock/gallery-01.webp` … `gallery-08.webp` | `/admin/gallery` (`gallery_items`) |
+| Insights Masonry Grid (`/insights`) | `public/images/stock/insight-01.webp` … `insight-04.webp` | `/admin/posts` (`posts.cover_url`) |
+| Team Portraits (`/` & `/about`) | Leaders: transparent cutouts `public/images/team/<slug>.webp` (640x800); Chaudhry Zayed and the associates currently use stock placeholder cutouts (`chaudhry-zayed`, `aslesha-a`, `reeja-abraham`, `anju-francis`) to be replaced with real photos; members with no image at all render their initials when `portrait_url` is null | `/admin/team` (`team_members.portrait_url`) |
 | Hero Mobile Static Globe | `public/images/hero-globe-static.webp` | Static hero asset |
 | Social Share Cards (`1200×630`) | `public/images/og/og-{home,services,regulators,about,insights,gallery,contact}.jpg` | Static route `head()` / CMS post cover |

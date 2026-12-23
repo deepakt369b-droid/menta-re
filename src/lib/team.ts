@@ -54,8 +54,23 @@ const DEFAULT_PORTRAITS: Record<string, string> = {
   "Anju Francis": "/images/team/anju-francis.webp",
 };
 
+/** People whose portrait is a stock placeholder until a real photo is supplied. */
+const PLACEHOLDER_PORTRAITS = new Set([
+  "Chaudhry Zayed",
+  "Aslesha A.",
+  "Reeja Abraham",
+  "Anju Francis",
+]);
+
 /** Transparent cutouts are 640x800 (aspect 0.8). */
 const PORTRAIT_SIZE = { width: 640, height: 800 } as const;
+
+const canonicalPortrait = (name: string, src: string): ImageSlot => ({
+  src,
+  alt: name,
+  ...PORTRAIT_SIZE,
+  illustrative: PLACEHOLDER_PORTRAITS.has(name),
+});
 
 /** Short back-of-card summaries, condensed from the bios in content.ts (no new claims). */
 const SHORT_SUMMARIES: Record<string, string> = {
@@ -89,7 +104,9 @@ function parseStringList(jsonStr: string | null | undefined, arr?: string[]): st
   if (!jsonStr) return [];
   try {
     const parsed = JSON.parse(jsonStr);
-    return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === "string" && x.trim().length > 0) : [];
+    return Array.isArray(parsed)
+      ? parsed.filter((x): x is string => typeof x === "string" && x.trim().length > 0)
+      : [];
   } catch {
     return [];
   }
@@ -110,7 +127,10 @@ export function getCanonicalTeamProfiles(): TeamProfile[] {
       slug: slugifyName(l.name),
       name: l.name,
       title: l.role,
-      credentials: l.credentials.split(",").map((c) => c.trim()).filter(Boolean),
+      credentials: l.credentials
+        .split(",")
+        .map((c) => c.trim())
+        .filter(Boolean),
       bio: l.bio,
       shortSummary: SHORT_SUMMARIES[l.name],
       focusAreas: l.expertise
@@ -119,7 +139,7 @@ export function getCanonicalTeamProfiles(): TeamProfile[] {
         .filter(Boolean)
         .slice(0, 4),
       tier: "leadership",
-      portrait: src ? { src, alt: l.name, ...PORTRAIT_SIZE } : null,
+      portrait: src ? canonicalPortrait(l.name, src) : null,
       sortOrder: idx,
     };
   });
@@ -136,7 +156,7 @@ export function getCanonicalTeamProfiles(): TeamProfile[] {
       focusAreas: meta.focusAreas,
       tier: "associate",
       portrait: DEFAULT_PORTRAITS[a.name]
-        ? { src: DEFAULT_PORTRAITS[a.name]!, alt: a.name, ...PORTRAIT_SIZE }
+        ? canonicalPortrait(a.name, DEFAULT_PORTRAITS[a.name]!)
         : null,
       sortOrder: leaderProfiles.length + idx,
     };
@@ -178,7 +198,12 @@ export function mergeCmsTeamProfiles(cmsRows: readonly CmsTeamInput[]): TeamProf
       credentials: creds.length > 0 ? creds : base.credentials,
       bio: cms.bio?.trim() || base.bio,
       focusAreas: focus.length > 0 ? focus : base.focusAreas,
-      tier: cms.tier === "associate" ? "associate" : cms.tier === "leadership" ? "leadership" : base.tier,
+      tier:
+        cms.tier === "associate"
+          ? "associate"
+          : cms.tier === "leadership"
+            ? "leadership"
+            : base.tier,
       portrait: photoUrl
         ? {
             src: photoUrl,

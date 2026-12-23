@@ -1,8 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import {
-  LegalDocumentLayout,
-  type LegalSectionSpec,
-} from "@/components/legal/LegalDocumentLayout";
+import { LegalDocumentLayout, type LegalSectionSpec } from "@/components/legal/LegalDocumentLayout";
 import { SITE_URL, company } from "@/lib/content";
 import { pageMeta, serializeJsonLd } from "@/lib/seo";
 
@@ -88,7 +85,7 @@ const TERMS_SECTIONS: readonly LegalSectionSpec[] = [
     id: "limitation-of-liability",
     heading: "Limitation of Liability",
     paragraphs: [
-      "While we take care to keep website materials accurate and current, regulatory frameworks evolve continuously and all website content is provided on an \"as is\" informational basis without warranties of completeness or fitness for a particular regulatory filing.",
+      'While we take care to keep website materials accurate and current, regulatory frameworks evolve continuously and all website content is provided on an "as is" informational basis without warranties of completeness or fitness for a particular regulatory filing.',
       `To the maximum extent permitted by applicable UAE law, ${company.name} shall not be liable for any direct, indirect, incidental, or consequential loss arising from reliance on general informational content published on this website prior to a signed Engagement Letter.`,
     ],
   },
@@ -117,9 +114,7 @@ function TermsPage() {
   return (
     <LegalDocumentLayout
       breadcrumbLabel="Terms & Conditions"
-      eyebrow="Legal & Engagement Terms"
-      titlePrefix="Terms &"
-      titleAccent="Conditions."
+      title="Terms and conditions"
       lead="Terms governing access to mentamark.com, our independent regulatory advisory disclaimer, and pre-engagement principles."
       lastUpdated="December 2026"
       navAriaLabel="Terms and conditions sections"

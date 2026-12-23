@@ -63,12 +63,6 @@ export default defineConfig(({ command }) => ({
                   "X-Content-Type-Options": "nosniff",
                 },
               },
-              "/lottie/**": {
-                headers: {
-                  "Cache-Control": "public, max-age=604800, stale-while-revalidate=86400",
-                  "X-Content-Type-Options": "nosniff",
-                },
-              },
               "/favicon.svg": {
                 headers: {
                   "Cache-Control": "public, max-age=604800",

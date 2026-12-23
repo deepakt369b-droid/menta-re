@@ -10,7 +10,6 @@ vi.mock("@tanstack/react-router", () => ({
   createFileRoute: () => (options: unknown) => ({ options }),
   Link: ({ children, to }: { children: ReactNode; to: string }) => <a href={to}>{children}</a>,
 }));
-vi.mock("@/components/site/SilkShaderCanvas", () => ({ SilkShaderCanvas: () => null }));
 vi.mock("@/lib/db", () => ({
   posts: { slug: "slug", updatedAt: "updatedAt", published: "published" },
   getDb: async () => ({

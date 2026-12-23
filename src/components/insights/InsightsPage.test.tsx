@@ -54,7 +54,6 @@ vi.mock("@/lib/public.functions", () => ({
         }
       : null,
 }));
-vi.mock("@/components/site/SilkShaderCanvas", () => ({ SilkShaderCanvas: () => null }));
 
 type TestRoute = {
   options: {

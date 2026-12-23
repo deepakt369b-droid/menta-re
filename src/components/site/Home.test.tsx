@@ -1,7 +1,7 @@
 import { createElement, type ComponentType, type ReactNode } from "react";
 import { render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { SITE_URL } from "@/lib/content";
+import { company, sectors, services, SITE_URL } from "@/lib/content";
 import { Route } from "@/routes/index";
 
 const stableEmbla = vi.hoisted(() => {
@@ -24,14 +24,29 @@ const stableEmbla = vi.hoisted(() => {
 
 vi.mock("@tanstack/react-router", () => ({
   createFileRoute: () => (options: unknown) => ({ options }),
-  Link: ({ children, to }: { children: ReactNode; to: string }) => <a href={to}>{children}</a>,
+  Link: ({
+    children,
+    to,
+    params,
+    className,
+  }: {
+    children: ReactNode;
+    to: string;
+    params?: { slug: string };
+    className?: string;
+  }) => (
+    <a href={params ? to.replace("$slug", params.slug) : to} className={className}>
+      {children}
+    </a>
+  ),
 }));
-vi.mock("@/lib/motion", () => ({ useScrollMotion: vi.fn(), useGlobeJourney: vi.fn() }));
+vi.mock("@/lib/motion", async (original) => ({
+  ...(await original<typeof import("@/lib/motion")>()),
+  useScrollMotion: vi.fn(),
+  useGlobeJourney: vi.fn(),
+}));
 vi.mock("@/components/site/MentamarkGlobe", () => ({
   MentamarkGlobe: () => <div data-testid="globe" />,
-}));
-vi.mock("embla-carousel-react", () => ({
-  default: () => stableEmbla,
 }));
 
 const { options } = Route as unknown as {
@@ -71,8 +86,7 @@ describe("home page", () => {
     const regRegion = screen.getByRole("region", { name: "UAE supervisory authorities" });
     expect(regRegion).toBeInTheDocument();
     expect(regRegion).toHaveTextContent("Financial Sector Supervisors");
-    expect(screen.getByRole("heading", { name: "Biju K. C.", level: 4 })).toBeInTheDocument();
-
+    expect(screen.getByRole("heading", { name: "Biju K. C.", level: 3 })).toBeInTheDocument();
   });
 
   const stubEnvironment = (desktop: boolean, reduced: boolean) =>
@@ -87,14 +101,24 @@ describe("home page", () => {
     );
 
   it.each([
-    ["desktop", true, "[data-globe-overlay]"],
-    ["mobile", false, "[data-globe-mobile]"],
-  ])("mounts the same live MentamarkGlobe once, in the %s slot", async (_name, desktop, slot) => {
+    ["desktop", true],
+    ["mobile", false],
+  ])("mounts one live MentamarkGlobe in the hero slot on %s", async (_name, desktop) => {
     stubEnvironment(desktop, false);
     const { container } = render(createElement(options.component));
 
     await waitFor(() => expect(screen.getAllByTestId("globe")).toHaveLength(1), { timeout: 4000 });
-    expect(container.querySelector(slot)).toContainElement(screen.getByTestId("globe"));
+    expect(container.querySelector('[data-globe-slot="hero"]')).toContainElement(
+      screen.getByTestId("globe"),
+    );
+  });
+
+  it("reserves an empty dock beside the regulators", () => {
+    const { container } = render(createElement(options.component));
+    const dock = container.querySelector(
+      '[data-home-section="regulators"] [data-globe-slot="dock"]',
+    );
+    expect(dock).not.toBeNull();
   });
 
   it("shows the still image instead of WebGL with reduced motion", () => {
@@ -107,7 +131,10 @@ describe("home page", () => {
 
   it("shows the still image instead of WebGL with data saver", () => {
     stubEnvironment(true, false);
-    Object.defineProperty(navigator, "connection", { value: { saveData: true }, configurable: true });
+    Object.defineProperty(navigator, "connection", {
+      value: { saveData: true },
+      configurable: true,
+    });
     try {
       render(createElement(options.component));
       expect(screen.queryByTestId("globe")).not.toBeInTheDocument();
@@ -125,5 +152,73 @@ describe("home page", () => {
     expect(head.meta).toContainEqual({ property: "og:image:width", content: "1200" });
     expect(head.meta).toContainEqual({ property: "og:image:height", content: "630" });
     expect(head.scripts ?? []).toHaveLength(0);
+  });
+
+  it("orders the home sections as specified", () => {
+    const { container } = render(createElement(options.component));
+    const order = Array.from(container.querySelectorAll("[data-home-section]"), (el) =>
+      el.getAttribute("data-home-section"),
+    );
+    expect(order).toEqual([
+      "hero",
+      "regulators",
+      "services",
+      "industries",
+      "engagement",
+      "remediation",
+      "credentials",
+      "team",
+      "faq",
+      "cta",
+    ]);
+  });
+
+  it("leads the hero with the profile line, one primary button and one text link", () => {
+    const { container } = render(createElement(options.component));
+    const hero = container.querySelector<HTMLElement>('[data-home-section="hero"]')!;
+    const h1 = screen.getByRole("heading", { level: 1 });
+    expect(h1).toHaveTextContent(company.heroHeadline);
+    expect(h1.className).toContain("text-white");
+    const links = Array.from(hero.querySelectorAll("a"));
+    expect(links.map((a) => a.textContent?.trim())).toEqual([
+      "Book a consultation",
+      "Explore our services",
+    ]);
+    expect(links[0]?.className).toContain("bg-signal");
+    expect(links[0]?.className).not.toContain("skew");
+  });
+
+  it("shows one card per service group, each linking to a real service", () => {
+    const { container } = render(createElement(options.component));
+    const cards = Array.from(
+      container.querySelectorAll('[data-home-section="services"] [data-service-group]'),
+    );
+    expect(cards).toHaveLength(4);
+    const known = services.map((service) => `/services/${service.slug}`);
+    for (const card of cards) {
+      expect(known).toContain(card.querySelector("a")?.getAttribute("href"));
+    }
+  });
+
+  it("plays the team, services and engagement steps as scroll scenes", () => {
+    const { container } = render(createElement(options.component));
+    const scenes = Array.from(container.querySelectorAll(".scene-root"), (scene) =>
+      scene.closest("[data-home-section]")?.getAttribute("data-home-section"),
+    );
+    expect(scenes).toEqual(["services", "industries", "engagement", "team"]);
+  });
+
+  it("lists financial institutions and DNFBPs in the industries section", () => {
+    const { container } = render(createElement(options.component));
+    const industries = container.querySelector("#industries")!;
+    for (const sector of [...sectors.fi, ...sectors.dnfbp]) {
+      expect(industries).toHaveTextContent(sector);
+    }
+  });
+
+  it("positions the firm beyond AML/CFT in the page title", () => {
+    expect(options.head().meta).toContainEqual({
+      title: "Méntämark Global Consulting — Compliance, Risk, Audit & Training Advisory in the UAE",
+    });
   });
 });

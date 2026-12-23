@@ -1,18 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useRef } from "react";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { SITE_URL, leadership } from "@/lib/content";
 import { listTeam } from "@/lib/public.functions";
 import { pageMeta, serializeJsonLd } from "@/lib/seo";
 import { mergeCmsTeamProfiles, type CmsTeamInput } from "@/lib/team";
+import { useScrollMotion } from "@/lib/motion";
 import { PageHero } from "@/components/site/PageHero";
-import { MaskedLineReveal } from "@/components/site/MotionPrimitives";
-import { SilkBackdrop } from "@/components/site/SilkBackdrop";
-import { SilkShaderCanvas } from "@/components/site/SilkShaderCanvas";
-import {
-  CredentialStrip,
-  PurposeSection,
-  WhySection,
-} from "@/components/about/AboutSections";
+import { CredentialStrip, PurposeSection, WhySection } from "@/components/about/AboutSections";
 import { AboutTeamDirectory } from "@/components/about/AboutTeamDirectory";
 
 const personLd = {
@@ -68,48 +63,31 @@ export const Route = createFileRoute("/about")({
 });
 
 function AboutPage() {
+  const ref = useRef<HTMLDivElement>(null);
+  useScrollMotion(ref);
   const { data: cmsTeam } = useSuspenseQuery(teamQuery);
   const profiles = mergeCmsTeamProfiles(cmsTeam as unknown as readonly CmsTeamInput[]);
 
   return (
-    <div className="overflow-x-clip">
+    <div ref={ref} className="overflow-x-clip">
       <PageHero
-        eyebrow="About"
-        label="About Méntämark · Who we are"
-        tone="ink"
-        title={
-          <>
-            <MaskedLineReveal className="text-white">
-              Insight into supervisory expectations.
-            </MaskedLineReveal>{" "}
-            <MaskedLineReveal delayMs={90} className="italic text-[#F5B335]">
-              Practicality in execution.
-            </MaskedLineReveal>
-          </>
-        }
+        crumb="About"
+        title="Insight into supervisory expectations, practicality in execution"
+        image={{
+          src: "/images/stock/insight-02.webp",
+          alt: "Glass office buildings and palm trees in Dubai",
+          width: 1134,
+          height: 756,
+          position: "70% 50%",
+        }}
         footer={<CredentialStrip />}
       >
         We help UAE financial institutions and DNFBPs build compliance that holds up when a
         supervisor examines it.
       </PageHero>
-
-      <div className="relative isolate overflow-x-clip bg-[#F6F8FC]">
-        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
-          <SilkBackdrop variant="light" className="absolute inset-0 h-full w-full" />
-          <div className="sticky top-0 h-screen w-full overflow-hidden">
-            <SilkShaderCanvas
-              variant="light"
-              desktopOnly
-              slotId="about-light-silk"
-              slotPriority={50}
-              className="h-full w-full"
-            />
-          </div>
-        </div>
-        <PurposeSection />
-        <WhySection />
-        <AboutTeamDirectory profiles={profiles} />
-      </div>
+      <PurposeSection />
+      <WhySection />
+      <AboutTeamDirectory profiles={profiles} />
     </div>
   );
 }

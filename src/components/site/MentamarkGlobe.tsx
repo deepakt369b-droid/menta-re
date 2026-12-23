@@ -234,7 +234,10 @@ function buildWordmarkGeometry(
 
 // ── Scene factory ────────────────────────────────────
 
-function mountScene(host: HTMLDivElement, callbacks: SceneCallbacks): Promise<{
+function mountScene(
+  host: HTMLDivElement,
+  callbacks: SceneCallbacks,
+): Promise<{
   renderer: import("three").WebGLRenderer;
   globeSpinGroup: GroupType;
   logoOrbitGroup: GroupType;

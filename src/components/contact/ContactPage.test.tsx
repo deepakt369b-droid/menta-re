@@ -14,7 +14,6 @@ vi.mock("@tanstack/react-router", () => ({
   Link: ({ children, to }: { children: ReactNode; to: string }) => <a href={to}>{children}</a>,
 }));
 vi.mock("@/lib/public.functions", () => ({ submitInquiry: vi.fn() }));
-vi.mock("@/components/site/SilkShaderCanvas", () => ({ SilkShaderCanvas: () => null }));
 
 const { options } = Route as unknown as {
   options: {

@@ -11,7 +11,6 @@ vi.mock("@tanstack/react-router", () => ({
   Link: ({ children, to }: { children: ReactNode; to: string }) => <a href={to}>{children}</a>,
 }));
 vi.mock("@/lib/public.functions", () => ({ submitInquiry: vi.fn() }));
-vi.mock("@/components/site/SilkShaderCanvas", () => ({ SilkShaderCanvas: () => null }));
 
 const { options } = Route as unknown as {
   options: {
@@ -37,7 +36,9 @@ describe("/services", () => {
   it("renders all 8 disciplines as scroll-animated sections behind one rail, without Phase boxes or 01-08 slop", () => {
     const { container } = renderPage();
 
-    expect(screen.queryByRole("group", { name: "Filter services by entity" })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("group", { name: "Filter services by entity" }),
+    ).not.toBeInTheDocument();
     expect(screen.queryByText(/Phase I/i)).not.toBeInTheDocument();
     expect(container.textContent).not.toMatch(/\b0[1-8]\b/);
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
@@ -107,9 +108,7 @@ describe("/services", () => {
     const dialogEl = screen.getByRole("dialog");
     const dialog = within(dialogEl);
 
-    await waitFor(() =>
-      expect(dialog.getByRole("button", { name: "Close modal" })).toHaveFocus(),
-    );
+    await waitFor(() => expect(dialog.getByRole("button", { name: "Close modal" })).toHaveFocus());
 
     // Tabbing wraps cleanly inside dialog
     fireEvent.keyDown(window, { key: "Tab", shiftKey: true });
@@ -158,15 +157,29 @@ describe("/services", () => {
     ).toBeInTheDocument();
   });
 
-  it("places one compact shaded visual in each left column and none behind the specification column", () => {
+  it("shows one described photograph per discipline", () => {
     const { container } = renderPage();
     for (const s of SERVICES_DOSSIERS) {
-      const article = container.querySelector(`#${s.id}`)!;
-      const visuals = article.querySelectorAll('[data-testid="shaded-service-visual"]');
-      expect(visuals).toHaveLength(1);
-      expect(article.querySelector("header")!.contains(visuals[0]!)).toBe(true);
-      expect(article.querySelector("[data-stagger]")!.querySelector("img")).toBeNull();
+      const photos = within(container.querySelector<HTMLElement>(`#${s.id}`)!).getAllByRole("img");
+      expect(photos).toHaveLength(1);
+      expect(photos[0]!.getAttribute("alt")).toBeTruthy();
     }
+  });
+
+  it("keeps the seated man's whole face in the outsourced compliance crop", () => {
+    renderPage();
+    const photo = within(document.getElementById("service-02")!).getByRole("img");
+    // His face spans 51-83% across and 35-64% down the photograph.
+    const [x, y] = photo.style.objectPosition.split(" ").map(parseFloat) as [number, number];
+    expect(x).toBeGreaterThanOrEqual(65);
+    expect(y).toBeGreaterThanOrEqual(40);
+    expect(y).toBeLessThanOrEqual(60);
+  });
+
+  it("sits the discipline rail flush under the site header, with nothing showing through", () => {
+    renderPage();
+    const nav = screen.getByRole("navigation", { name: "Compliance lifecycle service navigation" });
+    expect(nav).toHaveClass("sticky", "top-16", "bg-white");
   });
 
   it("shows mailto fallback on proposal failure", async () => {

@@ -13,51 +13,45 @@ vi.mock("@tanstack/react-query", () => ({
   useSuspenseQuery: () => ({ data: [] }),
 }));
 vi.mock("@/lib/public.functions", () => ({ listGallery: async () => [] }));
-vi.mock("@/components/site/SilkShaderCanvas", () => ({ SilkShaderCanvas: () => null }));
 
 const GalleryPage = (Route as unknown as { options: { component: ComponentType } }).options
   .component;
 
-describe("/gallery 3D Coverflow deck", () => {
-  it("renders clean 1 / 8 status with zero boxed arrow buttons and zero 01 / 08 slop badge", () => {
+describe("/gallery programme reel", () => {
+  it("says on the page that the stock photographs are illustrative", () => {
     render(<GalleryPage />);
-    expect(screen.queryByRole("group", { name: "Filter programmes by category" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Next programme" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Previous programme" })).not.toBeInTheDocument();
-    expect(screen.queryByTestId("coverflow-counter")).not.toBeInTheDocument();
-
-    expect(screen.getByRole("status")).toHaveTextContent(`1 / ${engagementShowcase.length}`);
+    expect(screen.getAllByText(/not from our own sessions/i).length).toBeGreaterThan(0);
   });
 
-  it("cycles cards via ArrowRight/ArrowLeft keyboard navigation, flanking cards, and hairline track", () => {
+  it("shows all eight programmes, each with its own photograph and details button", () => {
     render(<GalleryPage />);
-    const stage = screen.getByRole("region", { name: "Engagement programmes Coverflow carousel" });
+    const reel = screen.getByRole("list", { name: "Programmes" });
+    for (const programme of engagementShowcase) {
+      expect(within(reel).getByRole("heading", { name: programme.title })).toBeInTheDocument();
+      expect(
+        within(reel).getByRole("button", { name: `View details: ${programme.title}` }),
+      ).toBeInTheDocument();
+    }
+    expect(within(reel).getAllByRole("img")).toHaveLength(engagementShowcase.length);
+  });
 
-    fireEvent.keyDown(stage, { key: "ArrowRight" });
-    expect(screen.getByRole("status")).toHaveTextContent("2 / 8");
-
-    fireEvent.keyDown(stage, { key: "ArrowRight" });
-    expect(screen.getByRole("status")).toHaveTextContent("3 / 8");
-
-    fireEvent.keyDown(stage, { key: "ArrowLeft" });
-    expect(screen.getByRole("status")).toHaveTextContent("2 / 8");
-
-    fireEvent.keyDown(stage, { key: "ArrowLeft" });
-    expect(screen.getByRole("status")).toHaveTextContent("1 / 8");
-
-    // Wraps backward to last programme
-    fireEvent.keyDown(stage, { key: "ArrowLeft" });
-    expect(screen.getByRole("status")).toHaveTextContent("8 / 8");
-
-    // Flanking card click focuses it
-    const secondTitle = engagementShowcase[1]!.title;
-    fireEvent.click(screen.getByRole("button", { name: `Focus programme: ${secondTitle}` }));
-    expect(screen.getByRole("status")).toHaveTextContent("2 / 8");
+  it("brings a programme on screen when it takes keyboard focus while the reel is pinned", () => {
+    const scrollTo = vi.fn();
+    vi.stubGlobal("scrollTo", scrollTo);
+    vi.stubGlobal("matchMedia", () => ({
+      matches: true,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }));
+    render(<GalleryPage />);
+    fireEvent.focus(screen.getAllByRole("button", { name: /View details/ })[3]!);
+    expect(scrollTo).toHaveBeenCalled();
+    vi.unstubAllGlobals();
   });
 
   it("opens DetailDrawer with modules, format, illustrative note, Tab trap, Escape close, and focus restoration", () => {
     const { unmount } = render(<GalleryPage />);
-    const viewBtn = screen.getByRole("button", { name: /View details/i });
+    const viewBtn = screen.getAllByRole("button", { name: /View details/i })[0]!;
     viewBtn.focus();
     fireEvent.click(viewBtn);
 
@@ -70,8 +64,8 @@ describe("/gallery 3D Coverflow deck", () => {
     for (const mod of programme.modules) {
       expect(dialog.getByText(mod)).toBeInTheDocument();
     }
-    expect(dialog.getByText(/Attendance records & completion certificates/i)).toBeInTheDocument();
-    expect(dialog.getByText(/Illustrative placeholder/i)).toBeInTheDocument();
+    expect(dialog.getByText(/Attendance records and completion certificates/i)).toBeInTheDocument();
+    expect(dialog.getByText(/Illustrative photo/i)).toBeInTheDocument();
     expect(dialog.getByRole("link", { name: /Enquire about this programme/i })).toHaveAttribute(
       "href",
       "/contact",

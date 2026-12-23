@@ -7,7 +7,7 @@ export const company = {
   name: "Méntämark Global Consulting FZC LLC",
   short: "Méntämark",
   location: "SPC Free Zone, Sharjah, United Arab Emirates",
-  coverage: "UAE Mainland · Commercial Free Zones · DIFC & ADGM · GCC & Beyond",
+  coverage: "UAE Mainland, Commercial Free Zones, DIFC & ADGM, GCC & Beyond",
   email: "info@mentamark.com",
   phone: "+971 56 181 9482",
   phoneHref: "+971561819482",
@@ -28,10 +28,10 @@ export const company = {
     "Méntämark Global Consulting is a practical compliance and risk advisory firm. We help Financial Institutions (FIs) and Designated Non-Financial Businesses and Professions (DNFBPs) navigate the UAE's complex and fast-evolving regulatory landscape.",
   tagline:
     "Helping UAE Businesses Stay Compliant, Inspection-Ready and Protected from Regulatory Risk",
-  /** Home hero: headline (max 8 words), one support line, eyebrow. */
-  heroHeadline: "Compliant. Inspection-ready. Protected.",
+  /** Home hero: the profile headline and one support line. */
+  heroHeadline:
+    "Helping UAE businesses stay compliant, inspection-ready and protected from regulatory risk",
   heroSupport: "Regulatory compliance advisory for UAE financial institutions and DNFBPs.",
-  heroEyebrow: "AML/CFT/CPF compliance, risk advisory, training, internal audit",
   /** "Who we are" paragraphs, verbatim from the Company Profile. */
   about: [
     "Méntämark Global Consulting is a practical compliance and risk advisory firm. We help Financial Institutions (FIs) and Designated Non-Financial Businesses and Professions (DNFBPs) navigate the UAE's complex and fast-evolving regulatory landscape.",
@@ -375,24 +375,73 @@ export const regulatoryPage = {
       id: "fi",
       label: "Financial Institutions",
       sectors: [
-        { title: "Banks", icon: "Bank", focus: "Enterprise-wide risk assessment, transaction monitoring and Board oversight." },
-        { title: "Payment Service Providers & Fintechs", icon: "Sliders", focus: "Digital onboarding controls, screening and product risk assessment." },
-        { title: "Finance Companies", icon: "Briefcase", focus: "Customer due diligence, credit-linked risk and internal audit." },
-        { title: "Exchange Houses", icon: "World", focus: "Cross-border remittance risk, sanctions screening and goAML reporting." },
-        { title: "Insurance Companies & Brokers", icon: "Shield", focus: "Policyholder and beneficiary due diligence, and intermediary oversight." },
-        { title: "Securities & Capital Market Firms", icon: "ScaleBalance", focus: "Client risk rating, source of funds and suspicious activity escalation." },
-        { title: "Virtual Asset Service Providers (VASPs)", icon: "LockClosed", focus: "Travel Rule compliance, wallet screening and virtual asset typologies." },
+        {
+          title: "Banks",
+          icon: "Bank",
+          focus: "Enterprise-wide risk assessment, transaction monitoring and Board oversight.",
+        },
+        {
+          title: "Payment Service Providers & Fintechs",
+          icon: "Sliders",
+          focus: "Digital onboarding controls, screening and product risk assessment.",
+        },
+        {
+          title: "Finance Companies",
+          icon: "Briefcase",
+          focus: "Customer due diligence, credit-linked risk and internal audit.",
+        },
+        {
+          title: "Exchange Houses",
+          icon: "World",
+          focus: "Cross-border remittance risk, sanctions screening and goAML reporting.",
+        },
+        {
+          title: "Insurance Companies & Brokers",
+          icon: "Shield",
+          focus: "Policyholder and beneficiary due diligence, and intermediary oversight.",
+        },
+        {
+          title: "Securities & Capital Market Firms",
+          icon: "ScaleBalance",
+          focus: "Client risk rating, source of funds and suspicious activity escalation.",
+        },
+        {
+          title: "Virtual Asset Service Providers (VASPs)",
+          icon: "LockClosed",
+          focus: "Travel Rule compliance, wallet screening and virtual asset typologies.",
+        },
       ] as SectorCard[],
     },
     {
       id: "dnfbp",
       label: "DNFBPs",
       sectors: [
-        { title: "Real Estate Brokers & Agents", icon: "World", focus: "Buyer and seller due diligence, source of funds and transaction reporting." },
-        { title: "Dealers in Precious Metals & Stones (DPMS)", icon: "Eye", focus: "Cash and threshold reporting, supply chain checks and counterparty risk." },
-        { title: "Auditors & Accountants", icon: "DocumentCheckmark", focus: "Client acceptance, red-flag escalation and record-keeping." },
-        { title: "Corporate Service Providers (CSPs)", icon: "AccountCheck", focus: "Beneficial ownership verification, nominee risk and ongoing monitoring." },
-        { title: "Lawyers & Notaries", icon: "Pen", focus: "Scoping covered activities, client due diligence and suspicious activity reporting." },
+        {
+          title: "Real Estate Brokers & Agents",
+          icon: "World",
+          focus: "Buyer and seller due diligence, source of funds and transaction reporting.",
+        },
+        {
+          title: "Dealers in Precious Metals & Stones (DPMS)",
+          icon: "Eye",
+          focus: "Cash and threshold reporting, supply chain checks and counterparty risk.",
+        },
+        {
+          title: "Auditors & Accountants",
+          icon: "DocumentCheckmark",
+          focus: "Client acceptance, red-flag escalation and record-keeping.",
+        },
+        {
+          title: "Corporate Service Providers (CSPs)",
+          icon: "AccountCheck",
+          focus: "Beneficial ownership verification, nominee risk and ongoing monitoring.",
+        },
+        {
+          title: "Lawyers & Notaries",
+          icon: "Pen",
+          focus:
+            "Scoping covered activities, client due diligence and suspicious activity reporting.",
+        },
       ] as SectorCard[],
     },
   ],
@@ -728,11 +777,7 @@ export type Testimonial = {
 export const testimonials: Testimonial[] = [];
 
 export type BriefingTopic =
-  | "AML/CFT"
-  | "CBUAE & CMA"
-  | "DFSA & FSRA"
-  | "Inspection Readiness"
-  | "Sanctions & CPF";
+  "AML/CFT" | "CBUAE & CMA" | "DFSA & FSRA" | "Inspection Readiness" | "Sanctions & CPF";
 
 export type Briefing = {
   slug: string;
@@ -829,10 +874,7 @@ export type EngagementCategory =
 export type DeliveryMode = "Classroom" | "Virtual" | "Blended";
 
 export type AudienceRole =
-  | "Board & Senior Management"
-  | "MLRO & Compliance Teams"
-  | "Front-Line & Operations"
-  | "DNFBPs";
+  "Board & Senior Management" | "MLRO & Compliance Teams" | "Front-Line & Operations" | "DNFBPs";
 
 export type EngagementShowcase = {
   title: string;

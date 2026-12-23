@@ -7,16 +7,18 @@ vi.mock("@tanstack/react-router", () => ({
   useRouterState: () => "/",
   Link: ({
     to,
+    hash,
     children,
     onClick,
     className,
   }: {
     to: string;
+    hash?: string;
     children: ReactNode;
     onClick?: () => void;
     className?: string;
   }) => (
-    <a href={to} onClick={onClick} className={className}>
+    <a href={hash ? `${to}#${hash}` : to} onClick={onClick} className={className}>
       {children}
     </a>
   ),
@@ -51,13 +53,36 @@ it("renders the Méntämark brand name correctly", () => {
   expect(screen.getByText("Méntämark")).toBeInTheDocument();
 });
 
-it("links the navigation back to the home page and includes Regulators and Contact", () => {
+it("lists the navigation in order, with the logo linking home", () => {
   render(<SiteHeader />);
-  expect(screen.getByRole("link", { name: "Home" })).toHaveAttribute("href", "/");
-  expect(screen.getByRole("link", { name: "Regulators" })).toHaveAttribute(
-    "href",
-    "/uae-regulators",
-  );
-  expect(screen.getByRole("link", { name: "Contact" })).toHaveAttribute("href", "/contact");
-  expect(screen.queryByRole("link", { name: "Regulatory landscape" })).toBeNull();
+  const primary = screen.getByRole("navigation", { name: "Primary" });
+  const links = Array.from(primary.querySelectorAll("a"), (a) => a.textContent?.trim());
+  expect(links).toEqual([
+    "Services",
+    "Industries",
+    "Regulators",
+    "About",
+    "Insights",
+    "Gallery",
+    "Contact",
+  ]);
+  expect(screen.getByRole("link", { name: "Méntämark" })).toHaveAttribute("href", "/");
+});
+
+it("points Industries at the home section from any page", () => {
+  render(<SiteHeader />);
+  expect(screen.getByRole("link", { name: "Industries" })).toHaveAttribute("href", "/#industries");
+});
+
+it("opens the mobile menu, follows a link and releases the scroll lock", () => {
+  render(<SiteHeader />);
+  fireEvent.click(screen.getByRole("button", { name: "Open menu" }));
+  expect(document.body.style.overflow).toBe("hidden");
+  const mobile = screen.getByRole("navigation", { name: "Mobile" });
+  const industries = Array.from(mobile.querySelectorAll("a")).find(
+    (a) => a.textContent?.trim() === "Industries",
+  )!;
+  fireEvent.click(industries);
+  expect(screen.queryByRole("navigation", { name: "Mobile" })).toBeNull();
+  expect(document.body.style.overflow).toBe("");
 });

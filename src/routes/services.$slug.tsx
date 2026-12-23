@@ -4,9 +4,10 @@ import { SITE_URL, company, services } from "@/lib/content";
 import { useScrollMotion } from "@/lib/motion";
 import { pageMeta, serializeJsonLd } from "@/lib/seo";
 import { PageHero } from "@/components/site/PageHero";
-import { SilkBackdrop } from "@/components/site/SilkBackdrop";
-import { ArrowUpRight, NIcon, type NIconName } from "@/components/icons/nvidia";
-import { SERVICE_ID_BY_SLUG, ShadedServiceVisual } from "@/components/services/ShadedServiceVisual";
+import { SERVICE_ID_BY_SLUG, SERVICE_VISUALS } from "@/components/services/serviceVisuals";
+
+const HEADING =
+  "text-balance text-[2.25rem] leading-[1.04] tracking-tight lg:text-[clamp(2.75rem,4.6vw,4.5rem)]";
 
 export const Route = createFileRoute("/services/$slug")({
   loader: ({ params }) => {
@@ -18,20 +19,13 @@ export const Route = createFileRoute("/services/$slug")({
     const s = loaderData?.service;
     if (!s)
       return {
-        meta: [
-          { title: "Service unavailable" },
-          { name: "robots", content: "noindex" },
-        ],
+        meta: [{ title: "Service unavailable" }, { name: "robots", content: "noindex" }],
       };
     return {
-      meta: pageMeta(
-        `${s.title} — Méntämark Global Consulting UAE`,
-        s.plainSummary.slice(0, 160),
-        {
-          image: `${SITE_URL}/images/og/og-services.jpg`,
-          imageAlt: `${s.title} — Méntämark Global Consulting`,
-        },
-      ),
+      meta: pageMeta(`${s.title} — Méntämark Global Consulting UAE`, s.plainSummary.slice(0, 160), {
+        image: `${SITE_URL}/images/og/og-services.jpg`,
+        imageAlt: `${s.title} — Méntämark Global Consulting`,
+      }),
       links: [
         {
           rel: "canonical",
@@ -96,109 +90,61 @@ function ServicePage() {
   useScrollMotion(ref, [service.slug]);
   const idx = services.findIndex((s) => s.slug === service.slug);
   const next = services[(idx + 1) % services.length]!;
-  const stepIcons: NIconName[] =
-    (service.steps ?? []).length === 5
-      ? ["MagnifyingGlass", "Crosshair", "ListCheckmark", "Wrench", "CheckmarkBadge"]
-      : ["Crosshair", "Sliders", "CheckCircle"];
+  const photo = SERVICE_VISUALS[SERVICE_ID_BY_SLUG[service.slug] ?? ""];
+  const isRemediation = service.steps?.length === 5;
 
   return (
     <div ref={ref} key={service.slug} className="overflow-x-clip">
       <PageHero
-        eyebrow={service.title}
+        crumb={service.title}
         parent={{ label: "Services", to: "/services" }}
         title={service.title}
-        tone="brand"
-        backdrop={
-          SERVICE_ID_BY_SLUG[service.slug] ? (
-            <ShadedServiceVisual serviceId={SERVICE_ID_BY_SLUG[service.slug]!} priority />
-          ) : null
-        }
-        facts={[
-          {
-            value: String(service.items.length),
-            label: "Deliverables within this scope",
-          },
-        ]}
+        image={photo}
       >
         {service.summary}
       </PageHero>
 
-      {/* Scope & Deliverables */}
-      <section className="bg-[#F8FAFC] py-16 lg:py-24">
-        <div className="mx-auto max-w-[1280px] px-6 lg:px-10">
-          <div className="grid gap-10 lg:grid-cols-12">
-            <aside className="lg:col-span-4">
-              <div className="border-l-2 border-[#F5B335] pl-5 lg:sticky lg:top-28">
-                <p className="font-jakarta text-[11px] font-semibold uppercase tracking-[0.18em] text-[#1E2A68]">
-                  Scope &amp; deliverables
-                </p>
-                <h2 className="font-editorial mt-3 text-3xl font-semibold text-[#0C1440]">
-                  What&apos;s included
-                </h2>
-                <p className="font-jakarta mt-3 text-sm leading-relaxed text-[#475569]">
-                  {service.items.length} deliverables within this engagement
-                  scope.
-                </p>
-              </div>
-            </aside>
-
-            <ul className="divide-y divide-[#E2E8F0] border-y border-[#E2E8F0] lg:col-span-8">
-              {service.items.map((it) => (
-                <li
-                  key={it}
-                  className="flex items-start gap-3.5 py-5 font-jakarta text-base leading-relaxed text-[#0C1440]"
-                  data-scrub
-                >
-                  <span
-                    className="mt-2.5 h-[2px] w-3 shrink-0 bg-[#F5B335]"
-                    aria-hidden
-                  />
-                  <span>{it}</span>
-                </li>
-              ))}
-            </ul>
+      <section className="bg-background py-20 lg:py-32">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:grid lg:grid-cols-12 lg:gap-8 lg:px-8">
+          <div className="lg:col-span-5">
+            <h2 className={`text-brand lg:sticky lg:top-32 ${HEADING}`}>What&apos;s included</h2>
           </div>
+          <ul className="mt-10 border-b border-border lg:col-span-7 lg:mt-0">
+            {service.items.map((item) => (
+              <li
+                key={item}
+                className="border-t border-border py-6 text-xl leading-snug lg:text-2xl"
+                data-reveal
+              >
+                {item}
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
-      {/* Methodology Steps (if present) */}
       {service.steps && (
-        <section className="relative overflow-x-clip bg-[#0C1440] py-20 text-white lg:py-24">
-          <SilkBackdrop
-            variant="dark"
-            className="pointer-events-none absolute inset-0 z-0 h-full w-full"
-          />
-          <div
-            className="pointer-events-none absolute inset-0 z-[1] bg-[#0C1440]/45"
-            aria-hidden
-          />
-
-          <div className="relative z-10 mx-auto max-w-[1280px] px-6 lg:px-10">
-            <div className="mb-10">
-              <div className="mb-3 flex items-center gap-3">
-                <span className="h-[2px] w-6 shrink-0 bg-[#F5B335]" aria-hidden />
-                <p className="font-jakarta text-[11px] font-semibold uppercase tracking-[0.18em] text-[#F5B335]">
-                  {service.steps.length === 5 ? "How it works" : "Our methodology"}
-                </p>
-              </div>
-              <h2 className="font-editorial text-[clamp(2rem,3.5vw,3rem)] font-semibold leading-[1.1]">
-                {service.steps.length === 5
-                  ? "From inspection findings to closure."
-                  : "Know your risks before the regulator does."}
-              </h2>
-            </div>
-
-            <ol className="grid gap-6 border-t border-white/15 pt-8 sm:grid-cols-2 lg:grid-cols-3">
-              {service.steps.map((t, i) => (
-                <li key={t} className="border-l-2 border-[#F5B335] pl-4">
-                  <NIcon
-                    name={stepIcons[i] ?? "CheckCircle"}
-                    size={20}
-                    className="text-[#F5B335]"
+        <section className="bg-brand py-20 text-white lg:py-32">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <h2 className={`max-w-4xl ${HEADING}`} data-clip>
+              {isRemediation
+                ? "From inspection findings to closure"
+                : "Know your risks before the regulator does"}
+            </h2>
+            <ol className="mt-14 lg:mt-20">
+              {service.steps.map((step, i) => (
+                <li
+                  key={step}
+                  data-scrub
+                  className="relative flex items-baseline gap-6 border-t border-white/25 py-6 font-jakarta text-2xl font-bold lg:gap-16 lg:py-8 lg:text-5xl"
+                >
+                  <span
+                    data-scrub-bar
+                    aria-hidden
+                    className="absolute inset-x-0 -top-px h-0.5 origin-left bg-signal"
                   />
-                  <p className="font-editorial mt-3 text-xl font-semibold text-white">
-                    {t}
-                  </p>
+                  <span className="w-8 shrink-0 tabular-nums text-signal lg:w-14">{i + 1}</span>
+                  {step}
                 </li>
               ))}
             </ol>
@@ -206,62 +152,58 @@ function ServicePage() {
         </section>
       )}
 
-      {/* Related Services */}
       {service.relatedServices.length > 0 && (
-        <section className="bg-white py-16 lg:py-24">
-          <div className="mx-auto max-w-[1280px] px-6 lg:px-10">
-            <h2 className="font-editorial mb-8 text-3xl font-semibold text-[#0C1440]">
-              Related services
-            </h2>
-            <ul className="grid gap-8 border-t border-[#E2E8F0] pt-8 lg:grid-cols-3">
+        <section className="bg-background py-20 lg:py-28">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <h2 className={`text-brand ${HEADING}`}>Related services</h2>
+            <ul className="mt-10 border-b border-border lg:mt-14">
               {service.relatedServices.map((slug) => {
-                const rel = services.find((x) => x.slug === slug);
-                if (!rel) return null;
+                const related = services.find((candidate) => candidate.slug === slug);
+                if (!related) return null;
                 return (
-                  <li key={slug} data-reveal>
+                  <li key={slug} className="border-t border-border" data-reveal>
                     <Link
                       to="/services/$slug"
                       params={{ slug }}
-                      className="group block border-l-2 border-[#CBD5E1] pl-5 transition-colors hover:border-[#F5B335]"
+                      className="group grid gap-2 py-7 lg:grid-cols-12 lg:gap-8"
                     >
-                      <p className="font-editorial text-xl font-semibold text-[#0C1440] group-hover:text-[#1E2A68]">
-                        {rel.title}
-                      </p>
-                      <p className="font-jakarta mt-2 text-sm leading-relaxed text-[#475569]">
-                        {rel.summary}
-                      </p>
+                      <span className="font-jakarta text-2xl font-bold leading-tight text-brand underline-offset-4 group-hover:underline lg:col-span-5">
+                        {related.title}
+                      </span>
+                      <span className="leading-relaxed text-muted-foreground lg:col-span-7">
+                        {related.summary}
+                      </span>
                     </Link>
                   </li>
                 );
               })}
             </ul>
+            <p className="mt-10 text-lg">
+              Next service:{" "}
+              <Link
+                to="/services/$slug"
+                params={{ slug: next.slug }}
+                className="inline-flex min-h-11 items-center font-semibold text-brand underline underline-offset-4"
+              >
+                {next.title}
+              </Link>
+            </p>
           </div>
         </section>
       )}
 
-      {/* Next Service Footer */}
-      <section className="border-t border-[#E2E8F0] bg-[#F8FAFC] py-14">
-        <div className="mx-auto flex max-w-[1280px] flex-col gap-6 px-6 lg:flex-row lg:items-center lg:justify-between lg:px-10">
-          <div>
-            <p className="font-jakarta text-[11px] font-semibold uppercase tracking-[0.18em] text-[#1E2A68]">
-              Next service
-            </p>
-            <Link
-              to="/services/$slug"
-              params={{ slug: next.slug }}
-              className="font-editorial mt-2 inline-block text-2xl font-semibold text-[#0C1440] transition-colors hover:text-[#1E2A68] lg:text-3xl"
-            >
-              {next.title}
-            </Link>
-          </div>
-
+      <section className="bg-signal py-20 text-foreground lg:py-28">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <h2 className={`max-w-4xl ${HEADING}`} data-clip>
+            Discuss {service.title}
+          </h2>
           <Link
             to="/contact"
             search={{ service: service.slug }}
-            className="inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-[4px] bg-[#F5B335] px-6 py-3 font-jakarta text-sm font-semibold text-[#0C1440] transition-colors hover:bg-[#E5A424]"
+            className="mt-10 inline-flex min-h-14 items-center bg-brand px-8 text-lg font-bold text-white transition-colors hover:bg-brand-deep"
+            data-fab-avoid
           >
-            Discuss this service
-            <ArrowUpRight size={15} aria-hidden />
+            Book a consultation
           </Link>
         </div>
       </section>

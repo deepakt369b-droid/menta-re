@@ -1,8 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import {
-  LegalDocumentLayout,
-  type LegalSectionSpec,
-} from "@/components/legal/LegalDocumentLayout";
+import { LegalDocumentLayout, type LegalSectionSpec } from "@/components/legal/LegalDocumentLayout";
 import { SITE_URL, company } from "@/lib/content";
 import { pageMeta, serializeJsonLd } from "@/lib/seo";
 
@@ -122,9 +119,7 @@ function PrivacyPage() {
   return (
     <LegalDocumentLayout
       breadcrumbLabel="Privacy Policy"
-      eyebrow="Legal & Data Governance"
-      titlePrefix="Privacy"
-      titleAccent="Policy."
+      title="Privacy policy"
       lead="How Méntämark Global Consulting FZC LLC collects, processes, and safeguards personal data in alignment with UAE Federal Decree-Law No. 45 of 2021 (PDPL)."
       lastUpdated="December 2026"
       navAriaLabel="Privacy policy sections"

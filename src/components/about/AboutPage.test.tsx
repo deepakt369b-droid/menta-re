@@ -13,7 +13,6 @@ vi.mock("@tanstack/react-query", () => ({
   useSuspenseQuery: () => ({ data: [] }),
 }));
 vi.mock("@/lib/public.functions", () => ({ listTeam: async () => [] }));
-vi.mock("@/components/site/SilkShaderCanvas", () => ({ SilkShaderCanvas: () => null }));
 
 const { options } = Route as unknown as {
   options: {
@@ -80,23 +79,28 @@ describe("/about", () => {
         .map((h) => h.textContent),
     ).toEqual(associates.map((a) => a.name));
 
-    // Associates use stock placeholder cutouts until real photos are uploaded
-    for (const name of ["Aslesha A.", "Reeja Abraham", "Anju Francis"]) {
-      const img = screen.getByAltText(name);
-      expect(img.getAttribute("src")).toMatch(/^\/images\/team\/.+\.webp$/);
+    // Stock placeholders are labelled and never named as the person.
+    for (const name of ["Chaudhry Zayed", "Aslesha A.", "Reeja Abraham", "Anju Francis"]) {
+      expect(screen.queryByAltText(name)).not.toBeInTheDocument();
+      const card = screen.getByRole("heading", { level: 4, name }).closest("article")!;
+      expect(card).toHaveTextContent("Placeholder photo");
     }
+    expect(screen.getByAltText("Biju K. C.")).toBeInTheDocument();
     expect(screen.queryByText("Full profile")).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Flip .* profile card/i })).not.toBeInTheDocument();
     expect(container.textContent).not.toMatch(/\b0[1-4]\b/);
   });
 
-  it.each(leadership.map((p) => [p.name, p] as const))("keeps every word of %s's bio visible", (name, p) => {
-    render(<AboutPage />);
-    const card = screen.getByRole("heading", { level: 4, name }).closest("article")!;
-    for (const sentence of p.bio.split(/(?<=[a-z]\.)\s+(?=[A-Z])/)) {
-      expect(card).toHaveTextContent(sentence);
-    }
-  });
+  it.each(leadership.map((p) => [p.name, p] as const))(
+    "keeps every word of %s's bio visible",
+    (name, p) => {
+      render(<AboutPage />);
+      const card = screen.getByRole("heading", { level: 4, name }).closest("article")!;
+      for (const sentence of p.bio.split(/(?<=[a-z]\.)\s+(?=[A-Z])/)) {
+        expect(card).toHaveTextContent(sentence);
+      }
+    },
+  );
 
   it("omits the redundant dark pre-footer wall", () => {
     render(<AboutPage />);

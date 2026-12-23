@@ -1,47 +1,32 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { CinematicRegulatorBands } from "./CinematicRegulatorBands";
+import { regulatoryMatrix, regulatoryPage } from "@/lib/content";
+import { RegulatorChapters } from "./RegulatorChapters";
 
-describe("cinematic regulator bands (full)", () => {
-  it("renders all four sticky scroll-overlapping bands without 01-04 slop numbers or legacy filter pills", () => {
-    const { container } = render(<CinematicRegulatorBands mode="full" />);
-
-    expect(screen.queryByRole("button", { name: "All authorities" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("tablist")).not.toBeInTheDocument();
-    expect(container.textContent).not.toMatch(/\b0[1-4]\b/);
-
-    const bands = container.querySelectorAll("[data-regulator-band]");
-    expect(bands).toHaveLength(4);
-    expect(bands[0]?.className).toContain("sticky");
-
-    const toggles = screen.getAllByRole("button", { name: /Explore framework/i });
-    expect(toggles).toHaveLength(4);
-    for (const btn of toggles) {
-      expect(btn).toHaveAttribute("aria-expanded", "false");
+describe("regulator chapters", () => {
+  it("shows every authority with its scope, with nothing to expand", () => {
+    render(<RegulatorChapters />);
+    expect(screen.queryAllByRole("button")).toHaveLength(0);
+    for (const sector of regulatoryMatrix) {
+      const chapter = screen.getByRole("article", { name: sector.category });
+      for (const row of sector.rows) {
+        expect(within(chapter).getByRole("heading", { name: row.authority })).toBeInTheDocument();
+        expect(within(chapter).getByText(row.scope)).toBeInTheDocument();
+      }
     }
   });
 
-  it("reveals CMA, PSTRs, and all 7 FI + 5 DNFBP sectors on Explore framework clicks", () => {
-    render(<CinematicRegulatorBands mode="full" />);
+  it("lists every regulated sector with what its supervisor looks at", () => {
+    render(<RegulatorChapters />);
+    const sectors = screen.getByRole("article", { name: "Regulated sectors we serve" });
+    for (const sector of regulatoryPage.serve.flatMap((group) => group.sectors)) {
+      expect(within(sectors).getByText(sector.title)).toBeInTheDocument();
+      expect(within(sectors).getByText(sector.focus)).toBeInTheDocument();
+    }
+  });
 
-    const toggles = screen.getAllByRole("button", { name: /Explore framework/i });
-
-    // Financial Sector Supervisors (CMA)
-    fireEvent.click(toggles[0]!);
-    expect(toggles[0]).toHaveAttribute("aria-expanded", "true");
-    expect(screen.getByText("CMA")).toBeInTheDocument();
-
-    // Cross-Cutting Obligations (PSTRs)
-    fireEvent.click(toggles[2]!);
-    expect(toggles[2]).toHaveAttribute("aria-expanded", "true");
-    expect(screen.getByText(/STRs, SARs, PSTRs/i)).toBeInTheDocument();
-
-    // Regulated Sectors We Serve (7 FIs + 5 DNFBPs)
-    fireEvent.click(toggles[3]!);
-    expect(toggles[3]).toHaveAttribute("aria-expanded", "true");
-    expect(screen.getByText("7 sectors")).toBeInTheDocument();
-    expect(screen.getByText("5 sectors")).toBeInTheDocument();
-    expect(screen.getByText("Banks")).toBeInTheDocument();
-    expect(screen.getByText("Real Estate Brokers & Agents")).toBeInTheDocument();
+  it("gives each chapter its own photograph", () => {
+    render(<RegulatorChapters />);
+    expect(screen.getAllByRole("img")).toHaveLength(4);
   });
 });

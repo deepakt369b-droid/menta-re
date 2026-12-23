@@ -9,6 +9,10 @@
 
 | File | Covers |
 |---|---|
+| `src/test/template-tells.test.ts` | Rejected template styling, heading font, wipe and reduced-motion CSS |
+| `src/lib/scene.test.tsx`, `src/components/scenes/scenes.test.tsx` | Scroll position maths, pinned and unpinned scenes, phone layouts, and that the script and stylesheet share one set of conditions |
+| `src/router.test.ts` | Early scrolling is kept when the page finishes loading |
+| `src/components/site/PhotoChapter.test.tsx` | Photo chapters and the inner-page hero |
 | `src/test/app-routing.test.tsx` | Route resolution |
 | `src/components/site/Home.test.tsx` | Home page render |
 | `src/components/site/Contact.integration.test.tsx` | Contact form flow |
@@ -27,9 +31,9 @@ Checklist used for every motion/content change:
 
 1. Routes return 200: `/`, `/about`, `/contact`, `/regulatory-landscape`, `/services/<slug>`.
 2. `document.querySelectorAll('[data-globe] canvas').length === 1` after `/` → `/about` → `/` (double-mount regression).
-3. Globe tween sampling at scroll 0 / 300 / overlay-end: opacity 1 → ~0.7 → 0, rotation 0° → −120°, wrapper transform matches the scrub position.
+3. Globe path at 1024, 1280 and 1920px: from scroll 0 until the dock is centred, the globe never overlaps text going down or up, stays at opacity 1 and rests in `[data-globe-slot="dock"]`; below 1024px its wrapper has no transform, and on upright phones it stays under the header while the authority names pass beneath it.
 4. Globe cost: `window.__globeStats` → `glyphs: 27`, `verts: ~50000`, `frameMs` under 3.
-5. Engagement pin (viewport at least 900px tall): the `[data-pin]` section has class `is-pinned`, stays at `top: 80`, exactly one `[data-step]` has opacity 1, `[data-pin-counter]` advances 01 → 05.
+5. Phones at 320x568, 360x640 and 390x844: scroll the whole home page. In every scene the title, links and register fit the screen, one step is reachable by keyboard at a time, and the photo or portrait changes with the text.
 6. Console: open a fresh browser session first; the buffer keeps old errors.
 7. Canonical: `curl -s localhost:8080/<route> | grep canonical` must return one link on every public route.
 4. Console free of errors (TanStack code-split warnings are noise, not errors).
@@ -38,7 +42,7 @@ Checklist used for every motion/content change:
 ## Accessibility
 
 - `prefers-reduced-motion`: all GSAP work sits inside `gsap.matchMedia` and reverts on live changes; the globe keeps a slow idle spin only.
-- Sticky globe overlay is `pointer-events-none` and `aria-hidden`; text sits at z-10 above it.
+- The globe slots are `pointer-events-none` / `aria-hidden`; the globe passes over section backgrounds, never over text.
 - Accordion buttons expose `aria-expanded`.
 
 ## Manual pass

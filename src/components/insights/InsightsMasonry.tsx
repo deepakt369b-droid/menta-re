@@ -3,23 +3,23 @@ import { ArticleCard, type CoverRatio, type InsightArticleCardItem } from "./Art
 
 const FALLBACK_COVERS: readonly { url: string; alt: string; ratio: CoverRatio }[] = [
   {
-    url: "/images/placeholders/insight-01.webp",
-    alt: "Dubai financial district glass towers rising along the waterfront",
+    url: "/images/stock/insight-01.webp",
+    alt: "Dubai office towers in daylight",
     ratio: "4/5",
   },
   {
-    url: "/images/placeholders/insight-02.webp",
-    alt: "Warm-lit executive atrium of a UAE financial institution",
+    url: "/images/stock/insight-02.webp",
+    alt: "Glass office buildings and palm trees in Dubai",
     ratio: "3/2",
   },
   {
-    url: "/images/placeholders/insight-03.webp",
-    alt: "Architectural royal-blue and gold geometric financial tower facade",
+    url: "/images/stock/insight-03.webp",
+    alt: "Two curved glass towers seen from below",
     ratio: "1/1",
   },
   {
-    url: "/images/placeholders/insight-04.webp",
-    alt: "Downtown Dubai financial skyline silhouetted at dusk",
+    url: "/images/stock/insight-04.webp",
+    alt: "Dubai financial district skyline at dusk",
     ratio: "4/5",
   },
 ];
@@ -88,9 +88,7 @@ export function buildInsightArticles(
 
 /** Three columns only once there are six or more articles; below that two balanced columns. */
 function gridClasses(count: number): string {
-  return count >= 6
-    ? "grid-cols-1 md:grid-cols-2 lg:grid-cols-3"
-    : "grid-cols-1 md:grid-cols-2";
+  return count >= 6 ? "grid-cols-1 md:grid-cols-2 lg:grid-cols-3" : "grid-cols-1 md:grid-cols-2";
 }
 
 export function InsightsMasonry({ cmsPosts }: { cmsPosts: readonly CmsPublishedPostRow[] }) {
@@ -102,7 +100,9 @@ export function InsightsMasonry({ cmsPosts }: { cmsPosts: readonly CmsPublishedP
       <h2 id="briefings-heading" className="sr-only">
         Regulatory briefings and editorial articles
       </h2>
-      <ul className={`grid items-start gap-8 lg:gap-10 ${gridClasses(articles.length)}`}>
+      <ul
+        className={`grid items-start gap-x-8 gap-y-14 max-sm:gap-y-0 lg:gap-x-16 lg:gap-y-24 ${gridClasses(articles.length)}`}
+      >
         {articles.map((article, idx) => (
           <li
             key={article.slug}

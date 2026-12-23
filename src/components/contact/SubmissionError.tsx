@@ -8,13 +8,13 @@ type SubmissionErrorProps = {
 };
 
 const LINK =
-  "inline-flex min-h-[44px] items-center rounded-[4px] font-semibold text-[#0C1440] underline decoration-[#F5B335] decoration-2 underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E2A68]";
+  "inline-flex min-h-[44px] items-center rounded-[4px] font-semibold text-brand underline decoration-signal decoration-2 underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-deep";
 
 export function SubmissionError({ message, input }: SubmissionErrorProps) {
   return (
     <div
       role="alert"
-      className="rounded-[8px] border border-[#B42318]/30 bg-[#FEF3F2] px-4 py-3 font-jakarta text-sm"
+      className="rounded border border-[#B42318]/30 bg-[#FEF3F2] px-4 py-3 font-jakarta text-sm"
     >
       <p className="leading-relaxed text-[#912018]">{message}</p>
       <div className="mt-1 flex flex-wrap gap-x-6">

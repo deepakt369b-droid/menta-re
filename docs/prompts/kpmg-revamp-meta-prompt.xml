@@ -1,0 +1,263 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<meta_prompt id="mentamark-kpmg-revamp" version="1.0" date="2026-12-23" structure="pyramid">
+
+  <!-- LEVEL 1: THE ANSWER. What must be true when this is finished. -->
+  <apex>
+    <role>Senior product designer and React engineer working in the existing Mentamark repository.</role>
+    <objective>
+      Rebuild the look and motion of the public Mentamark site so that it reads as an established
+      advisory firm: true brand colours, large photography, clear grids, one calm globe movement,
+      and positioning that covers advisory, risk, audit and training by industry.
+    </objective>
+    <success_statement>
+      A first-time visitor can say within five seconds what the firm does and for whom, and nothing
+      on the page moves behind, over or in the way of text.
+    </success_statement>
+  </apex>
+
+  <!-- LEVEL 2: THE FIVE PILLARS that support the objective. -->
+  <pillars>
+    <pillar id="P1" name="Brand colour">Only the profile PDF palette, applied through tokens.</pillar>
+    <pillar id="P2" name="Composition">KPMG-style structure: photo, grid, overlapping panel, full-width colour.</pillar>
+    <pillar id="P3" name="Globe">Same globe, new path: hero, one move, one dock.</pillar>
+    <pillar id="P4" name="Motion and media">One motion vocabulary, one Lottie style, one photo grade.</pillar>
+    <pillar id="P5" name="Positioning">Full-service advisory by industry; AML/CFT is one part.</pillar>
+  </pillars>
+
+  <!-- LEVEL 3: EVIDENCE AND CONSTRAINTS behind the pillars. -->
+  <context>
+    <stack>TanStack Start, React 19, Tailwind 4, GSAP ScrollTrigger, Lenis, three.js, lottie-web, Vitest, Testing Library.</stack>
+    <client_feedback>
+      <item source="user">The generated website is not visually appealing. Reference: https://kpmg.com/</item>
+      <item source="user">Take only the logo and colour palette from the company profile PDF.</item>
+      <item source="user">Keep the globe animation. Its travel choreography is not appealing.</item>
+      <item source="user">Revamp scroll animations, images and Lottie animations.</item>
+      <item source="voice note, 83s, confirmed by user">Position the firm beyond AML/CFT: overall advisory and audit, by industry.</item>
+      <item source="voice note, 28s, confirmed by user">Scheduling only. No requirement.</item>
+      <caveat>Automatic transcription was unreliable. Never quote the voice notes.</caveat>
+    </client_feedback>
+    <reference_patterns site="kpmg.com" use="structure only">
+      <pattern>Hero: photograph with a solid brand-colour area on the left holding a bold headline, one sentence and one button.</pattern>
+      <pattern>Four joined image cards: photo on top, short title, one line, text link with arrow.</pattern>
+      <pattern>Solid colour panel overlapping a wide photograph.</pattern>
+      <pattern>Full-width brand-colour section holding a white grid divided by hairlines.</pattern>
+      <pattern>Large bold sans headings, about 48px on desktop, with generous white space.</pattern>
+      <never>Copy KPMG text, images, logo, fonts or its blue.</never>
+    </reference_patterns>
+    <current_problems>
+      <problem pillar="P1">Hard-coded #0C1440 (157 uses) and #F5B335 (149 uses) override the correct tokens.</problem>
+      <problem pillar="P3">globeKeyframes in src/lib/motion.ts moves the globe right, left, right and dims it to 0.12 over text.</problem>
+      <problem pillar="P4">Five unrelated looping Lottie files of 64 to 167 KB; placeholder photography throughout.</problem>
+      <problem pillar="P1">docs/DESIGN.md documents an obsolete green palette.</problem>
+    </current_problems>
+  </context>
+
+  <constraints>
+    <rule>Read AGENTS.md and docs/MEMORY.md first. Record every superseded ADR.</rule>
+    <rule>Company facts come only from src/lib/content.ts. Invent no statistics, clients, quotes or services.</rule>
+    <rule>Scroll motion goes through src/lib/motion.ts data attributes or MotionPrimitives.tsx only.</rule>
+    <rule>Animate transform, opacity and clip-path only.</rule>
+    <rule>Reduced motion, changed live, reverts all motion. Safari keeps native scrolling.</rule>
+    <rule>Mount one live globe at a time. Keep three.js out of the initial home chunk (ADR 013).</rule>
+    <rule>Below 1024px, reveals never start from opacity 0 (ADR 014).</rule>
+    <rule>Do not change CMS, auth, database, storage, email, tracking or security code.</rule>
+    <rule>Keep the team carousel behaviour from ADR 015 and 016; change its colours only.</rule>
+    <rule>WCAG 2.2 AA. Touch targets are at least 44px.</rule>
+    <rule>Do not commit, push or deploy unless the user asks.</rule>
+  </constraints>
+
+  <!-- LEVEL 4: SPECIFICATIONS, one per pillar. -->
+  <specifications>
+    <spec pillar="P1">
+      <palette source="company profile PDF">
+        <color token="brand" hex="#2E368E" use="primary surfaces, headings, links"/>
+        <color token="brand-deep" hex="#1D2366" use="footer, hover, second surface"/>
+        <color token="signal" hex="#FAAF3B" use="primary button fill, small accents, highlights on indigo"/>
+        <color token="signal-deep" hex="#E28C06" use="button hover"/>
+        <color token="secondary" hex="#F3F4FA" use="light section background"/>
+        <color token="border" hex="#E6E7F2" use="hairlines"/>
+        <color token="ink-text" hex="#1F2433" use="body text"/>
+        <color token="muted-foreground" hex="#4D4E4E" use="secondary text"/>
+        <color token="background" hex="#FFFFFF" use="page"/>
+      </palette>
+      <rule>Public components use tokens, never raw hex. Error red and third-party brand colours are listed exceptions.</rule>
+      <rule>Never set amber text on white or on the light surface: it fails contrast. Amber text is for indigo only.</rule>
+      <rule>Button text on amber is dark ink, not white.</rule>
+      <logo>Use the existing wordmark, checked against src/assets/Mentamark logo 2026 with FZC LLC.pdf. Do not redraw it.</logo>
+    </spec>
+
+    <spec pillar="P2">
+      <typography>Headings: Plus Jakarta Sans 700, 48 to 60px on desktop and 32 to 36px on phones. Body: Roboto. Remove Playfair, italic accents and uppercase tracked labels.</typography>
+      <surfaces>Flat colour and photographs. Remove MinimalHeroShader, SilkBackdrop, SilkShaderCanvas and skewed buttons from public pages. Card radius is 0 to 4px.</surfaces>
+      <home_order>
+        <section n="1">Hero on solid indigo: headline, one sentence, one amber button, one text link, globe on the right.</section>
+        <section n="2">Regulators: text and list on the left, reserved globe dock on the right.</section>
+        <section n="3">What we do: four joined photo cards, one per service group.</section>
+        <section n="4" id="industries">Who we serve: financial institutions and DNFBPs, from the existing sectors data.</section>
+        <section n="5">How we work: the five engagement steps with the new Lottie set.</section>
+        <section n="6">Wide photograph with an overlapping indigo panel for gap assessments and remediation.</section>
+        <section n="7">Credentials, team, FAQ, closing call to action.</section>
+      </home_order>
+      <inner_pages>Services, service detail, regulators, about, insights, gallery, contact and legal share one PageHero pattern, the same tokens, type and card styles.</inner_pages>
+    </spec>
+
+    <spec pillar="P3">
+      <keep>MentamarkGlobe model, its spin, HeroGlobe loading and fallbacks.</keep>
+      <remove>Side-to-side keyframes, text dimming, data-globe-stop, data-globe-dim, data-globe-avoid and data-globe-fade.</remove>
+      <path>
+        Two slots mark the path: data-globe-slot="hero" and data-globe-slot="dock". The globe moves once
+        from the first to the second, linked to scroll, easing in and out, then rests in the dock and
+        leaves with that section. Both slots sit in the right-hand column. Opacity stays at 1.
+      </path>
+      <geometry>A pure function in src/lib/globe-path.ts takes both slot rectangles and progress and returns x, y and scale. motion.ts only measures and applies it.</geometry>
+      <fallback>Below 1024px the globe stays in the hero and the dock is not rendered. With reduced motion or data saver, still images fill the hero and dock.</fallback>
+    </spec>
+
+    <spec pillar="P4">
+      <motion_vocabulary>
+        <move name="reveal">Headings and copy rise up to 24px once, 500 to 700ms.</move>
+        <move name="image">Photographs uncover with clip-path and settle from scale 1.06 to 1.</move>
+        <move name="panel">The overlapping panel travels up to 48px against its photograph.</move>
+        <move name="hover">Card photo scales to 1.03 and its arrow shifts 4px.</move>
+        <limit>At most one scroll-linked effect is visible at a time. No scroll hijacking. No looping decoration.</limit>
+      </motion_vocabulary>
+      <lottie>
+        Five scenes, one per engagement step, built by scripts/build-lottie.mjs on one canvas size with one
+        line weight, in indigo with a single amber accent. Each plays once when its step becomes active and
+        holds its last frame. Each file is under 60 KB. Reduced motion shows the last frame.
+      </lottie>
+      <images>
+        Free-licence photographs of Gulf business settings: meetings, offices, city architecture, documents.
+        One indigo grade. WebP, at most 1920px wide and 200 KB. Record file, author, source URL and licence
+        in public/images/CREDITS.md. Never present stock people as staff or clients.
+        List every file for user approval before downloading.
+      </images>
+    </spec>
+
+    <spec pillar="P5">
+      <headline>Lead with the profile's own line about helping UAE businesses stay compliant, inspection-ready and protected from regulatory risk.</headline>
+      <service_groups source="existing service slugs">
+        <group name="Compliance advisory">aml-cft-cpf-compliance-advisory, outsourced-compliance-function</group>
+        <group name="Risk advisory">risk-assessment-advisory, gap-assessments-remediation</group>
+        <group name="Audit and assurance">internal-audit, aml-aup-audits, regulatory-validations</group>
+        <group name="Training">mandatory-training</group>
+      </service_groups>
+      <navigation>Services, Industries, Regulators, About, Insights, Gallery, Contact. The logo links home.</navigation>
+      <rule>Update page titles and descriptions to match. Keep all existing URLs.</rule>
+    </spec>
+  </specifications>
+
+  <!-- LEVEL 5: EXECUTION. Test-driven, one phase at a time. -->
+  <method name="test-driven development">
+    <step n="1" name="red">Write the unit test and the integration test. Run them and confirm that each fails for the expected reason.</step>
+    <step n="2" name="green">Write the least code that passes.</step>
+    <step n="3" name="refactor">Clean up with all tests green.</step>
+    <step n="4" name="gate">Run tests, type check and lint in parallel, then the build. Compare with the phase 0 baseline.</step>
+    <rule>Never weaken a test to make it pass. Rewrite an old test only when this prompt changes the behaviour it describes, and say so.</rule>
+  </method>
+
+  <skills>
+    <skill phase="all">superpowers:test-driven-development</skill>
+    <skill phase="all">superpowers:verification-before-completion</skill>
+    <skill phase="2,3,6">frontend-design:frontend-design</skill>
+    <skill phase="3,4,5">vectorlab-ux-skills:motion</skill>
+    <skill phase="7">unslop:unslop</skill>
+    <skill phase="7">design-skills:accessibility-audit</skill>
+    <precedence>User request, AGENTS.md, this prompt, ADRs it does not supersede, then skills.</precedence>
+  </skills>
+
+  <phases>
+    <phase n="0" name="Baseline">
+      <do>Run tests, type check, lint and build. Record results and existing failures. Capture every public page at 1440x900 and 390x844.</do>
+    </phase>
+
+    <phase n="1" name="Tokens" pillar="P1">
+      <unit_tests file="src/test/brand-tokens.test.ts">
+        <test>Theme tokens resolve to the PDF palette.</test>
+        <test>Public source files contain no raw hex outside the exception list.</test>
+        <test>Every text and background token pair in use meets 4.5:1.</test>
+      </unit_tests>
+      <integration_tests><test>Home renders its primary button and headings with token classes.</test></integration_tests>
+      <do>Add missing tokens, migrate components, correct docs/DESIGN.md.</do>
+    </phase>
+
+    <phase n="2" name="Positioning and structure" pillar="P2 P5">
+      <unit_tests file="src/lib/service-groups.test.ts">
+        <test>Each of the eight services belongs to exactly one group.</test>
+        <test>No group references an unknown slug.</test>
+      </unit_tests>
+      <integration_tests file="src/components/site/Home.test.tsx">
+        <test>Home sections appear in the specified order.</test>
+        <test>Each service card links to a valid route.</test>
+        <test>The Industries link reaches the industries section from home and from another page.</test>
+        <test>The mobile menu opens, navigates and releases its scroll lock.</test>
+      </integration_tests>
+    </phase>
+
+    <phase n="3" name="Globe path" pillar="P3">
+      <unit_tests file="src/lib/globe-path.test.ts">
+        <test>Progress 0 matches the hero slot and progress 1 matches the dock slot.</test>
+        <test>Progress outside 0 to 1 is clamped.</test>
+        <test>Movement is monotonic: the globe never reverses.</test>
+        <test>At 1024, 1440 and 1920px the globe never enters the text column at any progress.</test>
+        <test>A missing or zero-size slot returns the hero pose.</test>
+      </unit_tests>
+      <integration_tests>
+        <test>Exactly one live globe is mounted on desktop and on mobile.</test>
+        <test>Reduced motion and data saver show still images and create no scroll timeline.</test>
+        <test>Switching to reduced motion while scrolled, resizing, and leaving the page all clean up.</test>
+      </integration_tests>
+    </phase>
+
+    <phase n="4" name="Images" pillar="P4">
+      <unit_tests file="src/test/image-manifest.test.ts">
+        <test>Every referenced image exists, is at most 200 KB and has a CREDITS.md entry.</test>
+        <test>No public page references the placeholders folder.</test>
+      </unit_tests>
+      <integration_tests><test>Images have alt text and dimensions; only hero media loads eagerly.</test></integration_tests>
+    </phase>
+
+    <phase n="5" name="Scroll motion and Lottie" pillar="P4">
+      <unit_tests file="src/test/lottie-assets.test.ts">
+        <test>All five files share one canvas size, use only palette colours and are under 60 KB.</test>
+      </unit_tests>
+      <integration_tests file="src/components/site/EngagementStackSection.test.tsx">
+        <test>A step's animation plays once when active and does not loop.</test>
+        <test>Reduced motion shows the last frame. A failed load shows the fallback icon.</test>
+        <test>Content is readable when IntersectionObserver never fires.</test>
+      </integration_tests>
+    </phase>
+
+    <phase n="6" name="Inner pages" pillar="P1 P2">
+      <integration_tests>
+        <test>Every public route renders one h1, a unique title and no error.</test>
+        <test>The contact form still validates, rejects the honeypot and submits.</test>
+      </integration_tests>
+    </phase>
+
+    <phase n="7" name="Polish and proof">
+      <do>Audit accessibility and design. Remove unused shaders, fonts and assets after confirming nothing imports them. Update DESIGN, TESTING-QA and MEMORY with new ADRs superseding 012 and the visual parts of 014 and 016.</do>
+    </phase>
+  </phases>
+
+  <!-- BASE: PROOF. Nothing is finished without this evidence. -->
+  <acceptance_criteria>
+    <criterion>All tests pass. New and changed modules have at least 80% coverage. Type check and both builds pass. Lint has no new errors.</criterion>
+    <criterion>No horizontal overflow at 320, 390, 768, 1024, 1440 and 1920px on any public route.</criterion>
+    <criterion>In a real browser, the globe does not overlap text at ten scroll positions between hero and dock, scrolling down and up.</criterion>
+    <criterion>No raw off-palette colour remains in public components.</criterion>
+    <criterion>Production home page: LCP under 2.5s, CLS under 0.1, and three.js absent from the initial chunk.</criterion>
+    <criterion>Keyboard navigation, visible focus and reduced motion work on every public route.</criterion>
+  </acceptance_criteria>
+
+  <report>
+    For each phase give: what changed, the failing test output, the passing test output, screenshots at
+    1440 and 390px, and anything not tested. State plainly if Safari or physical phones were not tested.
+  </report>
+
+  <stop_conditions>
+    <stop>A fact is missing from content.ts: ask, do not invent.</stop>
+    <stop>An image licence is unclear: do not use the image.</stop>
+    <stop>A change would touch CMS, auth, data or security code: ask first.</stop>
+  </stop_conditions>
+</meta_prompt>
