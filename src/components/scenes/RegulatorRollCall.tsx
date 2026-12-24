@@ -1,83 +1,86 @@
 import { Link } from "@tanstack/react-router";
-import { useEffect, useRef } from "react";
-import { regulatoryMatrix } from "@/lib/content";
-import { cn } from "@/lib/utils";
+import { useRef } from "react";
+import { useScene } from "@/lib/motion";
+import { AuthorityIndex } from "./AuthorityIndex";
+import { authorityNames, sectors } from "./authorities";
+import { sceneVars } from "./SceneIndex";
 
-/** Marks the name crossing the middle of the screen, where the reader is looking. */
-function useReadingLine(root: React.RefObject<HTMLElement | null>) {
-  useEffect(() => {
-    if (!root.current || typeof IntersectionObserver === "undefined") return;
-    // On phones the globe covers the upper part of the screen.
-    const margin = window.innerWidth < 1024 ? "-56% 0px -36% 0px" : "-46% 0px -46% 0px";
-    const observer = new IntersectionObserver(
-      (entries) =>
-        entries.forEach((entry) => entry.target.toggleAttribute("data-lit", entry.isIntersecting)),
-      { rootMargin: margin },
-    );
-    root.current.querySelectorAll("[data-name]").forEach((name) => observer.observe(name));
-    return () => observer.disconnect();
-  }, [root]);
+const count = authorityNames.length;
+
+/** Rough width of a name in ems, so each one can be set as large as its line allows. */
+const emWidth = (text: string) =>
+  [...text].reduce(
+    (sum, char) => sum + (/[A-Z&]/.test(char) ? 0.72 : /\w/.test(char) ? 0.52 : 0.3),
+    0,
+  );
+
+/** The two ministries break before their last word on phones; the rest stay on one line. */
+function phoneWidth(name: string) {
+  const lastSpace = name.lastIndexOf(" ");
+  if (emWidth(name) < 7 || lastSpace < 0) return emWidth(name);
+  return Math.max(emWidth(name.slice(0, lastSpace)), emWidth(name.slice(lastSpace + 1)));
 }
 
-/** The authorities as large type passing the globe, which rests alongside. */
-export function RegulatorRollCall({ stillGlobe }: { stillGlobe: boolean }) {
+/** One authority at a time, over the globe that rose from the hero. */
+export function RegulatorRollCall() {
   const root = useRef<HTMLElement>(null);
-  useReadingLine(root);
+  const { active, pinned, goTo } = useScene(root, count);
 
   return (
     <section
       ref={root}
-      className="bg-brand py-16 text-white lg:py-[22vh]"
+      className="scene-root text-center text-white"
+      style={{ ...sceneVars({ "--n": count }), "--step": "22vh" } as React.CSSProperties}
       aria-label="UAE supervisory authorities"
     >
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
-        <div className="lg:col-span-7">
-          <h2 className="text-[2rem] leading-tight lg:text-5xl">Who supervises your business</h2>
-          {regulatoryMatrix.map((sector) => (
-            <div key={sector.category} className="mt-14 lg:mt-24">
-              <h3 className="text-lg font-semibold lg:text-xl">{sector.category}</h3>
-              <ul className="mt-4 lg:mt-6">
-                {sector.rows.map((row) => (
-                  <li key={row.authority} data-name className="group py-6">
-                    <p
-                      className={cn(
-                        "origin-left font-jakarta text-[clamp(2.5rem,12.5vw,4.5rem)] font-bold leading-none tracking-tight transition-[color,transform] duration-300 lg:text-[clamp(3rem,5.4vw,5rem)]",
-                        "group-data-[lit]:translate-x-3 group-data-[lit]:text-signal motion-reduce:transform-none",
-                      )}
-                    >
-                      {row.authority}
-                    </p>
-                    <p className="mt-3 max-w-lg text-lg text-white/85">{row.scope}</p>
+      <div className="scene-stage px-4 py-16 sm:px-6 lg:px-8 lg:py-24 scene:py-0 phone:py-0">
+        <h2 className="text-[2rem] leading-tight lg:text-5xl phone:absolute phone:inset-x-4 phone:top-[5.5rem] phone:text-[clamp(1.125rem,5.6vw,2rem)] scene:absolute scene:inset-x-8 scene:top-28 scene:text-[2rem]">
+          Who supervises your business
+        </h2>
+        {sectors.map((sector) => (
+          <div key={sector.category} className="mt-14 phone:mt-0 scene:mt-0">
+            {/* Pinned, the sector is named beside the jump points instead. */}
+            <h3 className="text-xl phone:sr-only scene:sr-only">{sector.category}</h3>
+            <ul>
+              {sector.rows.map((row, i) => {
+                const step = sector.first + i;
+                return (
+                  <li
+                    key={row.authority}
+                    className="scene-step py-6 phone:pointer-events-none phone:py-0 scene:pointer-events-none scene:py-0"
+                    style={sceneVars({ "--i": step })}
+                    inert={pinned && step !== active}
+                  >
+                    <div className="scene-text phone:absolute phone:inset-x-4 phone:top-[calc((100%-var(--bar))*0.29)] scene:absolute scene:inset-x-8 scene:top-[29vh]">
+                      <div className="phone:flex phone:min-h-[30vw] phone:items-end phone:justify-center scene:flex scene:h-[27vh] scene:items-end scene:justify-center">
+                        <p
+                          className="authority-name text-balance font-jakarta font-bold leading-none tracking-[-0.03em]"
+                          style={sceneVars({
+                            "--em": emWidth(row.authority),
+                            "--em-phone": phoneWidth(row.authority),
+                          })}
+                        >
+                          {row.authority}
+                        </p>
+                      </div>
+                      <p className="mx-auto mt-4 max-w-md text-balance text-lg leading-snug lg:text-2xl scene:mt-7 scene:max-w-xl">
+                        {row.scope}
+                      </p>
+                    </div>
                   </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+                );
+              })}
+            </ul>
+          </div>
+        ))}
+        <div className="phone:absolute phone:inset-x-4 phone:bottom-[calc(var(--bar)+0.75rem)] scene:absolute scene:inset-x-8 scene:bottom-6">
           <Link
             to="/uae-regulators"
-            className="mt-10 inline-flex min-h-11 items-center font-semibold text-white underline underline-offset-4"
+            className="mt-10 inline-flex min-h-11 items-center font-semibold text-white underline underline-offset-4 phone:mt-0 scene:mb-5 scene:mt-0"
           >
             Read the UAE regulator guide
           </Link>
-        </div>
-        {/* The hero globe comes to rest here; it stays in the hero on small screens. */}
-        <div className="hidden lg:col-span-5 lg:block">
-          <div
-            className="globe-dock ml-auto aspect-square w-full max-w-[440px]"
-            data-globe-slot="dock"
-            aria-hidden
-          >
-            {stillGlobe && (
-              <img
-                src="/images/hero-globe-static.webp"
-                alt=""
-                width={800}
-                height={800}
-                loading="lazy"
-                className="h-full w-full object-contain"
-              />
-            )}
-          </div>
+          {pinned && <AuthorityIndex active={active} onSelect={goTo} />}
         </div>
       </div>
     </section>

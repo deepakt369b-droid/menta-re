@@ -400,22 +400,8 @@ button:focus-visible .nicon,
   }
 }
 
-/* Reveal default state is visible; JS hides only when motion is allowed. */
-.globe-companion {
-  opacity: 0.3;
-  will-change: transform, opacity;
-}
-@media (min-width: 1024px) {
-  .globe-companion {
-    opacity: 0.68;
-  }
-}
 [data-hscroll] {
   overscroll-behavior-x: contain;
-}
-.globe-journey > section > .container-x {
-  position: relative;
-  z-index: 10;
 }
 /* Scrollbar utilities — intentional, styled scrollbars on every overflow container */
 /* WebKit */
@@ -593,6 +579,16 @@ button:focus-visible .nicon,
   }
 }
 
+/* One authority name, as large as its line allows (--em is its width in ems). */
+.authority-name {
+  font-size: min(5rem, calc(88vw / var(--em-phone)));
+}
+@media (min-width: 1024px) {
+  .authority-name {
+    font-size: min(27vh, 15rem, calc(80vw / var(--em)));
+  }
+}
+
 /* ── Held photograph on phones ────────────────────────────────────────
    .cover-under stays put while .cover-over, its next sibling, slides up over it.
    Page scroll does all the work, so there is no script to lag behind a thumb. */
@@ -708,16 +704,36 @@ body:has([role="dialog"][aria-modal="true"]) [data-whatsapp-fab] {
   word-spacing: 0.06em;
 }
 
-/* The globe's resting place stays beside the authority names as they pass. */
-.globe-dock {
-  position: sticky;
-  top: calc(50vh - 220px);
+/* ── Globe backdrop (HeroGlobe) ───────────────────────────────────────
+   Held on screen while the hero and the authorities scroll over it. --globe-r and
+   --globe-top place the globe in the hero, for the still picture and the live one. */
+.globe-stage {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
 }
-/* Safari scrolls natively, where a script-driven globe would trail a sticky slot. */
-@supports (font: -apple-system-body) {
-  .globe-dock {
-    position: static;
+.globe-view {
+  --globe-r: 46vw;
+  --globe-top: 33vh;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: clip;
+}
+@media (max-width: 1023px) and (orientation: portrait) {
+  .globe-view {
+    --globe-r: 87vw;
+    /* On short phones, below the support line. */
+    --globe-top: max(51vh, 24.5rem);
   }
+}
+.globe-still {
+  position: absolute;
+  left: calc(50% - 1.5 * var(--globe-r));
+  top: calc(var(--globe-top) - 0.5 * var(--globe-r));
+  width: calc(3 * var(--globe-r));
+  height: auto;
+  max-width: none;
 }
 
 /* Navbar: tinted liquid glass. The only glass on the site. */

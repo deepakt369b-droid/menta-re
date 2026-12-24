@@ -1,4 +1,4 @@
-import { act, render, screen, within } from "@testing-library/react";
+import { fireEvent, act, render, screen, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { engagement, regulatoryMatrix, services } from "@/lib/content";
@@ -105,13 +105,64 @@ describe("ServicesScene", () => {
 });
 
 describe("RegulatorRollCall", () => {
-  it("names every authority with its scope", () => {
-    render(<RegulatorRollCall stillGlobe={false} />);
+  const rows = regulatoryMatrix.flatMap((sector) => sector.rows);
+
+  it("lists every authority with its scope when nothing is pinned", () => {
+    stubScene(false);
+    const { container } = render(<RegulatorRollCall />);
     const region = screen.getByRole("region", { name: "UAE supervisory authorities" });
-    for (const row of regulatoryMatrix.flatMap((sector) => sector.rows)) {
+    for (const row of rows) {
       expect(within(region).getAllByText(row.authority).length).toBeGreaterThan(0);
       expect(within(region).getByText(row.scope)).toBeInTheDocument();
     }
+    for (const sector of regulatoryMatrix) {
+      expect(screen.getByRole("heading", { name: sector.category })).toBeInTheDocument();
+    }
+    expect(container.querySelectorAll("[inert]")).toHaveLength(0);
+    expect(screen.queryByRole("navigation", { name: "Authorities" })).toBeNull();
+  });
+
+  it("shows one authority at a time, with every name one press away", () => {
+    stubScene(true);
+    const { container } = render(<RegulatorRollCall />);
+    expect(container.querySelectorAll("li[inert]")).toHaveLength(rows.length - 1);
+
+    const list = screen.getByRole("navigation", { name: "Authorities" });
+    expect(within(list).getAllByRole("button")).toHaveLength(rows.length);
+    expect(within(list).getAllByRole("button", { current: "step" })).toHaveLength(1);
+
+    const scrollTo = vi.fn();
+    vi.stubGlobal("scrollTo", scrollTo);
+    fireEvent.click(within(list).getByRole("button", { name: "EOCN" }));
+    expect(scrollTo).toHaveBeenCalledOnce();
+  });
+
+  it("offers phones the names either side of the current one", () => {
+    stubScene(true);
+    render(<RegulatorRollCall />);
+    const near = screen.getByRole("navigation", { name: "Nearby authorities" });
+    expect(
+      within(near)
+        .getAllByRole("button")
+        .map((b) => b.textContent),
+    ).toEqual([rows[0]!.authority, rows[1]!.authority]);
+  });
+
+  it("names the current sector on phones, since DFSA / FSRA appears in two", () => {
+    stubScene(true);
+    render(<RegulatorRollCall />);
+    expect(screen.getByRole("navigation", { name: "Nearby authorities" })).toHaveTextContent(
+      regulatoryMatrix[0]!.category,
+    );
+  });
+
+  it("keeps the link to the regulator guide", () => {
+    stubScene(true);
+    render(<RegulatorRollCall />);
+    expect(screen.getByRole("link", { name: "Read the UAE regulator guide" })).toHaveAttribute(
+      "href",
+      "/uae-regulators",
+    );
   });
 });
 

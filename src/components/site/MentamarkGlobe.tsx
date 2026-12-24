@@ -1,24 +1,27 @@
 import { useEffect, useRef } from "react";
-import { cn } from "@/lib/utils";
 import { LAND } from "@/components/site/globeLand";
 import { WORDMARK_GLYPHS, WORDMARK_WIDTH, type GlyphCmd } from "@/components/site/wordmarkPaths";
+import {
+  BACKDROP_FRAGMENT,
+  BACKDROP_VERTEX,
+  BAND_FRAGMENT,
+  GLOBE_FRAGMENT,
+  GLOBE_VERTEX,
+} from "@/components/site/globe-shaders";
+import { bandLine, bandOpacity, globePose, type Globe } from "@/lib/globe-path";
 import { acquireWebglSlot, releaseWebglSlot } from "@/lib/webgl-slots";
 
 type GlobeModule = typeof import("three");
 type MeshType = import("three").Mesh;
-type GroupType = import("three").Group;
 type Material = import("three").Material;
 
 /**
- * Compact 3D globe in the Hero right column:
- * - Zero fixed overlay — renders inside its host div at normal document flow.
- * - "Méntämark" orbits the tilted equator as extruded glass glyphs,
- *   repeated three times around the ring (user-selected style).
- * - 23.5° axial tilt is fixed; scrolling only speeds up the spin.
+ * The home page's backdrop: a drifting indigo background, the globe and the
+ * "Mentamark" band, drawn by one renderer on one screen-sized canvas that the
+ * hero and the authorities scroll over. Units are CSS pixels, y up.
  */
 
 type Props = {
-  className?: string;
   /** "ready" after the first rendered frame, "failed" whenever no live globe is on screen. */
   onStateChange?: (state: "ready" | "failed") => void;
 };
@@ -29,34 +32,43 @@ type SceneCallbacks = {
   onContextRestored: () => void;
 };
 
-// ── Globe radius and orbit ─────────────────────────
-
-const GLOBE_RADIUS = 1;
-const ORBIT_OFFSET = 0.14; // distance from globe surface
-/** Number of wordmark segments in the carousel ring */
+/** Band radius, in globe radii. */
+const ORBIT = 1.12;
+/** Times the name repeats around the band. */
 const N_ARCS = 3;
-/** Share of each arc occupied by the word. */
-const WORD_ARC_FILL = 0.78;
+/** Share of each arc the name takes up. */
+const WORD_ARC_FILL = 0.5;
+/** Band tilt towards the reader, in radians. */
+const BAND_TILT = 0.17;
+/** Half the height of the strip the front letters pass through, in globe radii. */
+const STRIP_REACH = 0.3;
+const AXIAL_TILT = 0.16;
+/** Turns the Gulf to the front. */
+const GULF = -2.35;
+/** Turn per authority, in radians. */
+const STEP_TURN = 0.12;
+/** Canvas pixels per frame we are willing to shade. */
+const PIXEL_BUDGET = 2_500_000;
 
-// ── High-res textures ──────────────────────────────
+// ── Texture size ──────────────────────────────
 
-const TEXTURE_W = 2048;
-const TEXTURE_H = 1024;
+const TEXTURE_W = 4096;
+const TEXTURE_H = 2048;
 
 // ── Colour tokens (brand / globe palette) ─────────
 
 const OCEAN_BASE = "#4B4F56";
 const OCEAN_BAND = "#7B8088";
 const LAND_SILVER = "#D4D9E0";
-const GRID_COLOR = "#3A3E45";
-/** Desktop breakpoint; true refraction is only enabled from here up. */
+const GRID_COLOR = "#62666E";
+/** Larger textures and a rounder sphere from here up. */
 const desktopQuery = "(min-width: 1024px)";
 
 // ── Procedural globe textures ────────────────────────
 
-function drawGlobeCanvases(isDesktop: boolean): [HTMLCanvasElement, HTMLCanvasElement] {
-  const W = isDesktop ? TEXTURE_W : 1024;
-  const H = isDesktop ? TEXTURE_H : 512;
+function drawGlobeCanvas(isDesktop: boolean): HTMLCanvasElement {
+  const W = isDesktop ? TEXTURE_W : 2048;
+  const H = isDesktop ? TEXTURE_H : 1024;
 
   const color = document.createElement("canvas");
   color.width = W;
@@ -95,11 +107,16 @@ function drawGlobeCanvases(isDesktop: boolean): [HTMLCanvasElement, HTMLCanvasEl
     ctx.closePath();
     ctx.fillStyle = LAND_SILVER;
     ctx.fill();
+    // Closes the hairline cracks between neighbouring outlines.
+    ctx.strokeStyle = LAND_SILVER;
+    ctx.lineWidth = W / 1024;
+    ctx.lineJoin = "round";
+    ctx.stroke();
   }
 
   // Crisp 15° graticule
   ctx.strokeStyle = GRID_COLOR;
-  ctx.lineWidth = 1.5;
+  ctx.lineWidth = W / 4096;
   ctx.beginPath();
   for (let lon = -180; lon <= 180; lon += 15) {
     const x = ((lon + 180) / 360) * W;
@@ -113,48 +130,7 @@ function drawGlobeCanvases(isDesktop: boolean): [HTMLCanvasElement, HTMLCanvasEl
   }
   ctx.stroke();
 
-  // Relief/bump map (same projection)
-  const relief = document.createElement("canvas");
-  relief.width = W;
-  relief.height = H;
-  const rctx = relief.getContext("2d")!;
-  rctx.fillStyle = "#000000";
-  rctx.fillRect(0, 0, W, H);
-  for (const ring of LAND) {
-    const n = ring.length / 2;
-    rctx.beginPath();
-    for (let i = 0; i < n; i++) {
-      const lon = ring[i] ?? 0;
-      const lat = ring[n + i] ?? 0;
-      const px = ((lon / 10 + 180) / 360) * W;
-      const py = ((90 - lat / 10) / 180) * H;
-      if (i === 0) rctx.moveTo(px, py);
-      else rctx.lineTo(px, py);
-    }
-    rctx.closePath();
-    rctx.fillStyle = "#ffffff";
-    rctx.fill();
-  }
-  rctx.filter = "blur(1.5px)";
-  rctx.drawImage(relief, 0, 0);
-  rctx.filter = "none";
-  for (const ring of LAND) {
-    const n = ring.length / 2;
-    rctx.beginPath();
-    for (let i = 0; i < n; i++) {
-      const lon = ring[i] ?? 0;
-      const lat = ring[n + i] ?? 0;
-      const px = ((lon / 10 + 180) / 360) * W;
-      const py = ((90 - lat / 10) / 180) * H;
-      if (i === 0) rctx.moveTo(px, py);
-      else rctx.lineTo(px, py);
-    }
-    rctx.closePath();
-    rctx.fillStyle = "#ffffff";
-    rctx.fill();
-  }
-
-  return [color, relief];
+  return color;
 }
 
 /** Build a THREE.ShapePath from the glyph outline commands. */
@@ -234,281 +210,310 @@ function buildWordmarkGeometry(
 
 // ── Scene factory ────────────────────────────────────
 
-function mountScene(
-  host: HTMLDivElement,
-  callbacks: SceneCallbacks,
-): Promise<{
-  renderer: import("three").WebGLRenderer;
-  globeSpinGroup: GroupType;
-  logoOrbitGroup: GroupType;
-  setScrollProgress: (p: number) => void;
-  dispose: () => void;
-}> {
-  return (async () => {
-    const THREE: GlobeModule = await import("three");
-    const RoomEnvModule = await import("three/examples/jsm/environments/RoomEnvironment.js");
+/** A CSS colour token as raw sRGB, for shaders that skip colour management. */
+function token(THREE: GlobeModule, name: string) {
+  const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  const { r, g, b } = new THREE.Color(value).getRGB({ r: 0, g: 0, b: 0 }, THREE.SRGBColorSpace);
+  return new THREE.Vector3(r, g, b);
+}
 
-    // ── Canvas + renderer inside the host div only ───────
-    const canvas = document.createElement("canvas");
-    canvas.style.width = "100%";
-    canvas.style.height = "100%";
-    canvas.style.display = "block";
-    canvas.style.touchAction = "pan-y";
-    host.appendChild(canvas);
-    const handleLost = (event: Event) => {
-      event.preventDefault(); // allow the browser to restore the context
-      callbacks.onContextLost();
-    };
-    const handleRestored = () => {
-      canvas.removeEventListener("webglcontextlost", handleLost);
-      callbacks.onContextRestored();
-    };
-    canvas.addEventListener("webglcontextlost", handleLost);
-    canvas.addEventListener("webglcontextrestored", handleRestored, { once: true });
+/** Drawing a whole screen on the processor would freeze the page. */
+function isSoftwareRenderer(gl: WebGLRenderingContext | WebGL2RenderingContext) {
+  const info = gl.getExtension("WEBGL_debug_renderer_info");
+  const gpu = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : "";
+  return /swiftshader|software|llvmpipe|basic render/i.test(gpu);
+}
 
-    const isDesktop = window.matchMedia(desktopQuery).matches;
+async function mountScene(host: HTMLDivElement, callbacks: SceneCallbacks) {
+  const [THREE, { RoomEnvironment }, { mergeGeometries }] = await Promise.all([
+    import("three"),
+    import("three/examples/jsm/environments/RoomEnvironment.js"),
+    import("three/examples/jsm/utils/BufferGeometryUtils.js"),
+  ]);
+  const stage = host.closest<HTMLElement>("[data-globe-view]") ?? host;
+  const track = host.closest<HTMLElement>("[data-globe-track]");
+  const hero = track?.querySelector<HTMLElement>('[data-home-section="hero"]');
+  const steps = track?.querySelector<HTMLElement>(".scene-root");
+  const still = stage.querySelector<HTMLElement>("[data-globe-still]");
+  const isDesktop = window.matchMedia(desktopQuery).matches;
 
-    const renderer = new THREE.WebGLRenderer({
-      antialias: true,
-      alpha: true,
-      canvas,
-      powerPreference: isDesktop ? "high-performance" : "low-power",
-    });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isDesktop ? 1.5 : 1.25));
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.3;
+  // ── Renderer ───────────────────────────────────────
+  const canvas = document.createElement("canvas");
+  canvas.className = "block h-full w-full";
+  const renderer = new THREE.WebGLRenderer({
+    // Smoothing the whole screen halves the frame rate on office laptops: the globe
+    // smooths its own outline, and the band is smoothed in its own strip.
+    antialias: false,
+    canvas,
+    powerPreference: isDesktop ? "high-performance" : "low-power",
+  });
+  if (isSoftwareRenderer(renderer.getContext())) {
+    renderer.dispose();
+    throw new Error("No graphics hardware for the live globe");
+  }
+  host.appendChild(canvas);
+  canvas.addEventListener("webglcontextlost", (event) => {
+    event.preventDefault(); // allow the browser to restore the context
+    callbacks.onContextLost();
+  });
+  canvas.addEventListener("webglcontextrestored", callbacks.onContextRestored, { once: true });
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.3;
 
-    // ── Scene + camera ─────────────────────────────────
-    const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
-    camera.position.set(0, 0, 4.1); // margin so the 1.14 ring fits the frame
+  const camera = new THREE.OrthographicCamera(0, 1, 1, 0, -6000, 6000);
+  const scene = new THREE.Scene();
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const envMap = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  const key = new THREE.DirectionalLight(0xffffff, 0.28);
+  key.position.set(3, 7, 2);
 
-    // Studio lighting
-    const pmrem = new THREE.PMREMGenerator(renderer);
-    const envMap = pmrem.fromScene(new RoomEnvModule.RoomEnvironment(), 0.04).texture;
-    scene.environment = envMap;
-    const key = new THREE.DirectionalLight(0xffffff, 2.0);
-    key.position.set(4, 5, 5);
-    scene.add(key);
-    const rim = new THREE.DirectionalLight(0xdde6f0, 1.0);
-    rim.position.set(-4, -2, -4);
-    scene.add(rim);
+  // ── Background ─────────────────────────────────────
+  const palette = {
+    uDeep: { value: token(THREE, "--brand-deep") },
+    uBrand: { value: token(THREE, "--brand") },
+    uAmber: { value: token(THREE, "--signal") },
+  };
+  const uniforms = {
+    uSize: { value: new THREE.Vector2(1, 1) },
+    uGlobe: { value: new THREE.Vector3(0, 0, 1) },
+    uTime: { value: 0 },
+    ...palette,
+  };
+  const backdrop = new THREE.Mesh(
+    new THREE.PlaneGeometry(2, 2),
+    new THREE.ShaderMaterial({
+      vertexShader: BACKDROP_VERTEX,
+      fragmentShader: BACKDROP_FRAGMENT,
+      uniforms,
+      depthTest: false,
+      depthWrite: false,
+    }),
+  );
+  backdrop.frustumCulled = false;
+  backdrop.renderOrder = -1;
+  scene.add(backdrop);
 
-    // ── Axial tilt: fixed 23.5° ───────────────────────
-    const axialTiltGroup = new THREE.Group();
-    axialTiltGroup.rotation.z = THREE.MathUtils.degToRad(23.5);
-    axialTiltGroup.rotation.x = 0;
-    const globeSpinGroup = new THREE.Group();
-    axialTiltGroup.add(globeSpinGroup);
+  // ── Globe: dark indigo, so white text reads over it ──
+  const world = new THREE.Group();
+  const axis = new THREE.Group();
+  axis.rotation.z = AXIAL_TILT;
+  world.add(axis);
+  scene.add(world);
+  // The band is drawn on its own, then laid over the finished globe. Only its near
+  // side shows, so it never needs to pass behind.
+  const bandScene = new THREE.Scene();
+  bandScene.add(key);
+  const bandWorld = new THREE.Group();
+  const bandAxisTilt = new THREE.Group();
+  bandAxisTilt.rotation.z = AXIAL_TILT;
+  bandWorld.add(bandAxisTilt);
+  bandScene.add(bandWorld);
 
-    // ── Orbital band group — inside axial tilt ────────
-    const logoOrbitGroup = new THREE.Group();
-    logoOrbitGroup.rotation.x = THREE.MathUtils.degToRad(8); // +8° inclination
-    scene.add(axialTiltGroup);
-    axialTiltGroup.add(logoOrbitGroup);
-
-    // ── Globe mesh (high-res textures) ───────────────
-    const [colorCnv, reliefCnv] = drawGlobeCanvases(isDesktop);
-    const colorTex = new THREE.CanvasTexture(colorCnv);
-    colorTex.colorSpace = THREE.SRGBColorSpace;
-    colorTex.wrapS = THREE.RepeatWrapping;
-    colorTex.wrapT = THREE.ClampToEdgeWrapping;
-    colorTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
-    const reliefTex = new THREE.CanvasTexture(reliefCnv);
-    reliefTex.wrapS = THREE.RepeatWrapping;
-    reliefTex.wrapT = THREE.ClampToEdgeWrapping;
-
-    const globeMesh = new THREE.Mesh(
-      new THREE.SphereGeometry(GLOBE_RADIUS, isDesktop ? 96 : 48, isDesktop ? 64 : 32),
-      new THREE.MeshStandardMaterial({
-        map: colorTex,
-        bumpMap: reliefTex,
-        bumpScale: 0.04,
-        metalness: 0.9,
-        roughness: 0.25,
-      }),
-    );
-    globeSpinGroup.add(globeMesh);
-
-    // ── Wordmark: real extruded glass glyphs on the orbit ──
-    // The page background shows through the canvas, so give the transmission
-    // pass the hero colour to refract where there is no globe behind.
-    renderer.setClearColor(0x2e3192, 0);
-
-    const orbitRadius = GLOBE_RADIUS + ORBIT_OFFSET;
-    const arcSpan = (Math.PI * 2) / N_ARCS; // 120° per repeat
-    // Word width is a fixed share of each arc; cap height follows from it.
-    const wordUnits = orbitRadius * arcSpan * WORD_ARC_FILL;
-    const capHeight = wordUnits / WORDMARK_WIDTH;
-    const glyphDepth = capHeight * 0.42;
-
-    // Glass: true refraction (transmission) re-renders the scene every frame,
-    // so it is reserved for desktop GPUs. Mobile widths and software
-    // renderers (SwiftShader etc.) get clearcoat + alpha blending instead,
-    // which reads as glossy glass at roughly half the cost.
-    const gl = renderer.getContext();
-    const dbg = gl.getExtension("WEBGL_debug_renderer_info");
-    const gpu = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)) : "";
-    const softwareGl = /swiftshader|software|llvmpipe/i.test(gpu);
-    const desktop = window.matchMedia(desktopQuery).matches;
-    const useTransmission = desktop && !softwareGl;
-
-    const glassMat = new THREE.MeshPhysicalMaterial({
-      color: 0xf4f8ff,
-      metalness: 0,
-      roughness: useTransmission ? 0.06 : 0.05,
-      ...(useTransmission ? { transmission: 0.92, thickness: capHeight * 0.9, ior: 1.5 } : {}),
-      clearcoat: 1,
-      clearcoatRoughness: 0.04,
-      envMapIntensity: 2.2,
+  const map = new THREE.CanvasTexture(drawGlobeCanvas(isDesktop));
+  map.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+  const globe = new THREE.Mesh(
+    new THREE.SphereGeometry(1, isDesktop ? 160 : 96, isDesktop ? 96 : 64),
+    new THREE.ShaderMaterial({
+      vertexShader: GLOBE_VERTEX,
+      fragmentShader: GLOBE_FRAGMENT,
+      uniforms: { ...palette, uMap: { value: map } },
       transparent: true,
-      opacity: useTransmission ? 1 : 0.86,
-      side: THREE.FrontSide,
-    });
+    }),
+  );
+  axis.add(globe);
 
-    // A soft area light above the ring gives the specular streak on the glass.
-    const topLight = new THREE.DirectionalLight(0xffffff, 1.4);
-    topLight.position.set(0, 6, 2);
-    scene.add(topLight);
-
-    const { mergeGeometries } = await import("three/examples/jsm/utils/BufferGeometryUtils.js");
-    const wordGeo = buildWordmarkGeometry(
-      THREE,
-      mergeGeometries,
-      capHeight,
-      glyphDepth,
-      orbitRadius,
-      arcSpan,
-    );
-    const wordMesh = new THREE.Mesh(wordGeo, glassMat);
-    const wordGroup = new THREE.Group();
-    wordGroup.add(wordMesh);
-    logoOrbitGroup.add(wordGroup);
-    // Dev aid for value-based checks (glyph count, render cost per frame).
-    const stats = { glyphs: 0, verts: 0, frameMs: 0 };
-    let frameMs = 0;
-    stats.glyphs = WORDMARK_GLYPHS.length * N_ARCS;
-    stats.verts = wordGeo.getAttribute("position")?.count ?? 0;
-    (window as unknown as { __globeStats: unknown }).__globeStats = stats;
-
-    // ── Scroll velocity → spin boost ─────────────────
-    // Fed with |px/s| from motion.ts; decays back to the idle spin.
-    let targetBoost = 0;
-    let boost = 0;
-
-    const setScrollProgress = (velocity: number) => {
-      targetBoost = Math.min(Math.abs(velocity) / 400, 9);
-    };
-
-    // ── Responsive sizing via ResizeObserver ─────────
-    const resize = () => {
-      const w = host.clientWidth || 1;
-      const h = host.clientHeight || 1;
-      renderer.setSize(w, h, false);
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
-    };
-    resize();
-    const ro = new ResizeObserver(() => {
-      resize(); // call again to update aspect ratio
-    });
-    ro.observe(host);
-
-    // ── Animation loop ───────────────────────────────
-    // Upright spin only: rotation.x / rotation.z are never animated on scroll.
-    // Pause rendering when scrolled out of view (especially on mobile where
-    // the globe is inline in the Hero and not sticky).
-    let lastTime = performance.now();
-    let animId = 0;
-    let isVisible = true;
-    let disposed = false;
-    let hasDrawn = false;
-
-    const tick = (now: number) => {
-      animId = 0;
-      if (disposed || !isVisible) return;
-      const dt = Math.min((now - lastTime) / 1000, 0.05);
-      lastTime = now;
-
-      boost += (targetBoost - boost) * Math.min(dt * 6, 1);
-      targetBoost *= Math.exp(-dt * 2.5);
-      const speed = 1 + boost;
-      globeSpinGroup.rotation.y += 0.38 * speed * dt;
-      logoOrbitGroup.rotation.y += 0.46 * speed * dt;
-
-      const renderStart = performance.now();
-      renderer.render(scene, camera);
-      if (!hasDrawn && !renderer.getContext().isContextLost()) {
-        hasDrawn = true;
-        callbacks.onFirstFrame();
-      }
-      // Exponential moving average of the render call cost, for value checks.
-      const cost = performance.now() - renderStart;
-      frameMs += (cost - frameMs) * 0.1;
-      stats.frameMs = Math.round(frameMs * 100) / 100;
-      animId = requestAnimationFrame(tick);
-    };
-
-    const startLoop = () => {
-      if (!animId && isVisible && !disposed) {
-        lastTime = performance.now();
-        animId = requestAnimationFrame(tick);
-      }
-    };
-
-    let io: IntersectionObserver | null = null;
-    if (typeof IntersectionObserver !== "undefined") {
-      io = new IntersectionObserver(
-        (entries) => {
-          const next = entries.some((entry) => entry.isIntersecting);
-          if (next === isVisible) return;
-          isVisible = next;
-          if (isVisible) {
-            startLoop();
-          } else if (animId) {
-            cancelAnimationFrame(animId);
-            animId = 0;
-          }
-        },
-        { threshold: 0.01 },
+  // ── Name band ──────────────────────────────────────
+  const arc = (Math.PI * 2) / N_ARCS;
+  const capHeight = (ORBIT * arc * WORD_ARC_FILL) / WORDMARK_WIDTH;
+  const bandFade = { value: 1 };
+  const bandMaterial = new THREE.MeshStandardMaterial({
+    color: 0xf4f8ff,
+    roughness: 0.25,
+    envMap,
+    envMapIntensity: 1,
+    transparent: true,
+  });
+  // Letters fade as they turn away, so the far side never piles up at the edges.
+  bandMaterial.onBeforeCompile = (shader) => {
+    shader.uniforms["uFade"] = bandFade;
+    shader.vertexShader = shader.vertexShader
+      .replace("#include <common>", "#include <common>\nvarying float vNear;")
+      .replace(
+        "#include <begin_vertex>",
+        "#include <begin_vertex>\nvNear = (modelMatrix * vec4(position, 1.0)).z / length(modelMatrix[0].xyz);",
       );
-      io.observe(host);
-    }
+    shader.fragmentShader = shader.fragmentShader
+      .replace("#include <common>", "#include <common>\nvarying float vNear;\nuniform float uFade;")
+      .replace(
+        "#include <color_fragment>",
+        "#include <color_fragment>\ndiffuseColor.a *= uFade * smoothstep(0.3, 0.62, vNear);\nif (diffuseColor.a < 0.01) discard;",
+      );
+  };
+  const band = new THREE.Mesh(
+    buildWordmarkGeometry(THREE, mergeGeometries, capHeight, capHeight * 0.42, ORBIT, arc),
+    bandMaterial,
+  );
+  const bandAxis = new THREE.Group();
+  bandAxis.rotation.x = BAND_TILT;
+  bandAxis.add(band);
+  bandAxisTilt.add(bandAxis);
+  const strip = new THREE.WebGLRenderTarget(1, 1, { samples: 4, type: THREE.HalfFloatType });
+  const overlay = new THREE.Mesh(
+    new THREE.PlaneGeometry(2, 2),
+    new THREE.ShaderMaterial({
+      vertexShader: BACKDROP_VERTEX,
+      fragmentShader: BAND_FRAGMENT,
+      uniforms: { uBand: { value: strip.texture } },
+      transparent: true,
+      depthTest: false,
+      depthWrite: false,
+    }),
+  );
+  overlay.frustumCulled = false;
+  const overlayScene = new THREE.Scene();
+  overlayScene.add(overlay);
 
-    startLoop();
-
-    // ── Cleanup ──────────────────────────────────────
-    const dispose = () => {
-      disposed = true;
-      if (animId) cancelAnimationFrame(animId);
-      io?.disconnect();
-      ro.disconnect();
-      scene.traverse((o) => {
-        const mesh = o as MeshType;
-        if (mesh.geometry) mesh.geometry.dispose();
-        const mat = mesh.material;
-        if (Array.isArray(mat)) mat.forEach((m: Material) => m.dispose());
-        else if (mat) mat.dispose();
-      });
-      colorTex.dispose();
-      reliefTex.dispose();
-      envMap.dispose();
-      pmrem.dispose();
-      renderer.dispose();
-      if (canvas.parentNode === host) host.removeChild(canvas);
+  // ── Size: the still image marks where the hero wants the globe ──
+  const view = { width: 1, height: 1 };
+  let horizon: Globe = { x: 0, y: 0, r: 1 };
+  const resize = () => {
+    view.width = host.clientWidth || 1;
+    view.height = host.clientHeight || 1;
+    renderer.setPixelRatio(
+      Math.min(
+        window.devicePixelRatio || 1,
+        2,
+        Math.sqrt(PIXEL_BUDGET / (view.width * view.height)),
+      ),
+    );
+    renderer.setSize(view.width, view.height, false);
+    camera.right = view.width;
+    camera.top = view.height;
+    camera.updateProjectionMatrix();
+    uniforms.uSize.value.set(view.width, view.height);
+    // The picture is three globe radii wide, to leave room for the glow.
+    const size = still?.offsetWidth || view.width;
+    horizon = {
+      x: (still?.offsetLeft ?? 0) + size / 2,
+      y: (still?.offsetTop ?? 0) + size / 2,
+      r: size / 3,
     };
+    const ratio = renderer.getPixelRatio();
+    strip.setSize(view.width * ratio, 2 * STRIP_REACH * horizon.r * ratio);
+    const last = hero?.lastElementChild as HTMLElement | null | undefined;
+    const line = bandLine(view.height, last ? last.offsetTop + last.offsetHeight : 0, horizon.r);
+    bandAxis.position.y = (horizon.y - line) / horizon.r + Math.sin(BAND_TILT) * ORBIT;
+  };
 
-    return { renderer, globeSpinGroup, logoOrbitGroup, setScrollProgress, dispose };
-  })();
+  // ── Animation loop, paused while off screen ────────
+  const stats = { glyphs: WORDMARK_GLYPHS.length * N_ARCS, frameMs: 0 };
+  (window as unknown as { __globeStats: unknown }).__globeStats = stats;
+  let time = 0;
+  let lastTime = performance.now();
+  let animId = 0;
+  let isVisible = true;
+  let disposed = false;
+  let hasDrawn = false;
+
+  const drawBand = (pose: Globe) => {
+    bandWorld.position.copy(world.position);
+    bandWorld.scale.copy(world.scale);
+    band.rotation.y = time * 0.14;
+    // The strip of screen, y up, that the letters can reach.
+    const middle =
+      view.height - pose.y + bandAxis.position.y * pose.r - Math.sin(BAND_TILT) * ORBIT * pose.r;
+    const reach = pose.r * STRIP_REACH;
+    camera.bottom = middle - reach;
+    camera.top = middle + reach;
+    camera.updateProjectionMatrix();
+    renderer.setRenderTarget(strip);
+    renderer.setClearColor(0x000000, 0);
+    renderer.clear();
+    renderer.render(bandScene, camera);
+    renderer.setRenderTarget(null);
+    camera.bottom = 0;
+    camera.top = view.height;
+    camera.updateProjectionMatrix();
+    renderer.setViewport(0, middle - reach, view.width, 2 * reach);
+    renderer.autoClear = false;
+    renderer.render(overlayScene, camera);
+    renderer.autoClear = true;
+    renderer.setViewport(0, 0, view.width, view.height);
+  };
+
+  const draw = () => {
+    const rise = track && hero ? -track.getBoundingClientRect().top / hero.offsetHeight : 0;
+    const step = Number(steps?.style.getPropertyValue("--p")) || 0;
+    const pose = globePose(horizon, view, rise);
+    world.position.set(pose.x, view.height - pose.y, 0);
+    world.scale.setScalar(pose.r);
+    uniforms.uGlobe.value.set(pose.x, view.height - pose.y, pose.r);
+    uniforms.uTime.value = time;
+    globe.rotation.y = GULF + Math.sin(time * 0.12) * 0.2 + step * STEP_TURN;
+    renderer.render(scene, camera);
+    bandFade.value = bandOpacity(rise);
+    if (bandFade.value > 0) drawBand(pose);
+  };
+
+  const tick = (now: number) => {
+    animId = 0;
+    if (disposed || !isVisible) return;
+    time += Math.min((now - lastTime) / 1000, 0.05);
+    lastTime = now;
+    const started = performance.now();
+    draw();
+    stats.frameMs += (performance.now() - started - stats.frameMs) * 0.1;
+    if (!hasDrawn && !renderer.getContext().isContextLost()) {
+      hasDrawn = true;
+      callbacks.onFirstFrame();
+    }
+    animId = requestAnimationFrame(tick);
+  };
+  const startLoop = () => {
+    if (animId || !isVisible || disposed) return;
+    lastTime = performance.now();
+    animId = requestAnimationFrame(tick);
+  };
+
+  resize();
+  const sizes = new ResizeObserver(() => {
+    resize();
+    draw(); // resizing clears the canvas
+  });
+  sizes.observe(host);
+  const visibility = new IntersectionObserver((entries) => {
+    isVisible = entries.at(-1)?.isIntersecting ?? true;
+    startLoop();
+  });
+  visibility.observe(host);
+  startLoop();
+
+  const dispose = () => {
+    disposed = true;
+    cancelAnimationFrame(animId);
+    visibility.disconnect();
+    sizes.disconnect();
+    for (const root of [scene, bandScene, overlayScene])
+      root.traverse((object) => {
+        const mesh = object as MeshType;
+        mesh.geometry?.dispose();
+        (mesh.material as Material | undefined)?.dispose();
+      });
+    strip.dispose();
+    map.dispose();
+    envMap.dispose();
+    pmrem.dispose();
+    renderer.dispose();
+    canvas.remove();
+  };
+  return { dispose };
 }
 
 // ── React component ────────────────────────────────────
 
-export function MentamarkGlobe({ className, onStateChange }: Props) {
+export function MentamarkGlobe({ onStateChange }: Props) {
   const host = useRef<HTMLDivElement>(null);
-  const sceneRef = useRef<null | { dispose: () => void; setScrollProgress: (p: number) => void }>(
-    null,
-  );
+  const sceneRef = useRef<null | { dispose: () => void }>(null);
   const notify = useRef(onStateChange);
   useEffect(() => {
     notify.current = onStateChange;
@@ -560,8 +565,6 @@ export function MentamarkGlobe({ className, onStateChange }: Props) {
             return;
           }
           sceneRef.current = s;
-          // Late mount shifts layout; refresh so scroll triggers measure correctly.
-          void import("gsap/ScrollTrigger").then(({ ScrollTrigger }) => ScrollTrigger.refresh());
         })
         .catch(() => {
           // No WebGL, or a three.js chunk failed: the still image takes over.
@@ -592,15 +595,5 @@ export function MentamarkGlobe({ className, onStateChange }: Props) {
     };
   }, []);
 
-  // Scroll velocity from motion.ts speeds up the spin
-  useEffect(() => {
-    const handler = (e: Event) => {
-      const detail = (e as CustomEvent).detail as number;
-      sceneRef.current?.setScrollProgress(detail);
-    };
-    window.addEventListener("globe-scroll-velocity", handler);
-    return () => window.removeEventListener("globe-scroll-velocity", handler);
-  }, []);
-
-  return <div ref={host} className={cn("h-full w-full overflow-visible", className)} aria-hidden />;
+  return <div ref={host} className="h-full w-full" aria-hidden />;
 }

@@ -27,12 +27,6 @@ The globe mounts after layout settles; triggers measured before that are offset.
 - Invisible: `MeshBasicMaterial` needs `toneMapped: false` in the ACES-toned scene.
 - Clipped at the frame edge: reduce the canvas font size or pull the camera back (`camera.position.z`); the ring radius is `GLOBE_RADIUS + ORBIT_OFFSET`.
 
-## Globe "rolls" while scrolling
-
-The wrapper `[data-globe]` was being tweened (scale/xPercent/yPercent/opacity) by an old choreography, leaving it stuck at 0.85 scale and 0.4 opacity. Current design: the wrapper only gets the single overlay timeline (rotate/scale/fade across hero+KeyFigures); spin speed comes from `globe-scroll-velocity` window events. If it rolls again, check for a second timeline targeting `[data-globe]`.
-
-Also: the scroll event must be dispatched on `window` (`globe-scroll-velocity`) — the earlier `globe-scroll-progress` event was dispatched on the parent wrapper, which the canvas host never hears.
-
 ## head() key mistakes
 
 TanStack Start expects `scripts: [{ type: "application/ld+json", children: JSON.stringify(data) }]`. Using `script:` or embedding objects directly silently drops the JSON-LD.

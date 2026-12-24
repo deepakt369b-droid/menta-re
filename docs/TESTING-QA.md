@@ -30,9 +30,9 @@ Current state (7 Dec 2026): 10 files, 41 tests, all passing. Type check still re
 Checklist used for every motion/content change:
 
 1. Routes return 200: `/`, `/about`, `/contact`, `/regulatory-landscape`, `/services/<slug>`.
-2. `document.querySelectorAll('[data-globe] canvas').length === 1` after `/` → `/about` → `/` (double-mount regression).
-3. Globe path at 1024, 1280 and 1920px: from scroll 0 until the dock is centred, the globe never overlaps text going down or up, stays at opacity 1 and rests in `[data-globe-slot="dock"]`; below 1024px its wrapper has no transform, and on upright phones it stays under the header while the authority names pass beneath it.
-4. Globe cost: `window.__globeStats` → `glyphs: 27`, `verts: ~50000`, `frameMs` under 3.
+2. `document.querySelectorAll('[data-globe-track] canvas').length === 1` after `/` → `/about` → `/` (double-mount regression).
+3. Home hero and regulators at 320, 390, 768, 1024, 1366, 1440 and 1920px: white text passes contrast against the brightest pixel behind it, nothing overlaps or leaves the screen, each jump button lands on its authority, and the globe leaves with the last authority.
+4. Globe cost: `window.__globeStats.frameMs` under 3, and at least 50 frames a second while scrolling the regulators at 1920x1080 on integrated graphics.
 5. Phones at 320x568, 360x640 and 390x844: scroll the whole home page. In every scene the title, links and register fit the screen, one step is reachable by keyboard at a time, and the photo or portrait changes with the text.
 6. Console: open a fresh browser session first; the buffer keeps old errors.
 7. Canonical: `curl -s localhost:8080/<route> | grep canonical` must return one link on every public route.
@@ -41,8 +41,8 @@ Checklist used for every motion/content change:
 
 ## Accessibility
 
-- `prefers-reduced-motion`: all GSAP work sits inside `gsap.matchMedia` and reverts on live changes; the globe keeps a slow idle spin only.
-- The globe slots are `pointer-events-none` / `aria-hidden`; the globe passes over section backgrounds, never over text.
+- `prefers-reduced-motion`: all GSAP work sits inside `gsap.matchMedia` and reverts on live changes; the globe becomes a still picture and every authority is listed.
+- The globe view is `pointer-events: none` and `aria-hidden`; text scrolls over it.
 - Accordion buttons expose `aria-expanded`.
 
 ## Manual pass

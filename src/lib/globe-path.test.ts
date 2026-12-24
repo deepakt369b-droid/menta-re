@@ -1,74 +1,53 @@
 import { describe, expect, it } from "vitest";
-import { globePose, type Box } from "./globe-path";
+import { bandLine, bandOpacity, globePose, type Globe } from "./globe-path";
 
-const hero: Box = { left: 700, top: 120, width: 500, height: 500 };
-const dock: Box = { left: 820, top: 900, width: 360, height: 360 };
-const steps = Array.from({ length: 101 }, (_, i) => i / 100);
-
-/** Where the globe's box ends up after the pose is applied about its centre. */
-const boxAt = (from: Box, to: Box, progress: number) => {
-  const pose = globePose(from, to, progress);
-  const width = from.width * pose.scale;
-  const height = from.height * pose.scale;
-  return {
-    left: from.left + from.width / 2 + pose.x - width / 2,
-    top: from.top + from.height / 2 + pose.y - height / 2,
-    width,
-    height,
-  };
-};
-
-const expectBox = (actual: Box, expected: Box) => {
-  for (const key of ["left", "top", "width", "height"] as const) {
-    expect(actual[key]).toBeCloseTo(expected[key]);
-  }
-};
+const wide = { width: 1440, height: 900 };
+const phone = { width: 390, height: 844 };
+const horizon: Globe = { x: 720, y: 960, r: 660 };
 
 describe("globePose", () => {
-  it("starts on the hero slot and ends on the dock slot", () => {
-    expectBox(boxAt(hero, dock, 0), hero);
-    expectBox(boxAt(hero, dock, 1), dock);
+  it("starts on the horizon the hero gives it, and holds there above the page", () => {
+    expect(globePose(horizon, wide, 0)).toEqual(horizon);
+    expect(globePose(horizon, wide, -0.4)).toEqual(horizon);
   });
 
-  it("clamps progress outside 0 to 1", () => {
-    expect(globePose(hero, dock, -2)).toEqual(globePose(hero, dock, 0));
-    expect(globePose(hero, dock, 3)).toEqual(globePose(hero, dock, 1));
+  it.each([
+    ["wide", wide],
+    ["phone", phone],
+  ])("ends centred, filling a %s screen, and stays there", (_name, view) => {
+    const end = globePose(horizon, view, 1);
+    expect(end.x).toBeCloseTo(view.width / 2);
+    expect(Math.abs(end.y - view.height / 2)).toBeLessThan(view.height * 0.05);
+    expect(end.r * 2).toBeGreaterThan(Math.min(view.width, view.height));
+    expect(globePose(horizon, view, 3)).toEqual(end);
   });
 
-  it("never reverses", () => {
-    const tops = steps.map((p) => boxAt(hero, dock, p).top);
-    const lefts = steps.map((p) => boxAt(hero, dock, p).left);
-    for (let i = 1; i < steps.length; i++) {
-      expect(tops[i]!).toBeGreaterThanOrEqual(tops[i - 1]!);
-      expect(lefts[i]!).toBeGreaterThanOrEqual(lefts[i - 1]!);
-    }
+  it("leaves the section title clear of its bright edge on short phones", () => {
+    const { y, r } = globePose(horizon, { width: 320, height: 568 }, 1);
+    expect(y - r).toBeGreaterThanOrEqual(116);
   });
 
-  it.each([1024, 1440, 1920])("stays out of the text column at %ipx", (viewport) => {
-    // The page grid: max 1280px, 32px padding, 12 columns with 32px gaps.
-    const container = Math.min(viewport, 1280);
-    const gridLeft = (viewport - container) / 2 + 32;
-    const gridWidth = container - 64;
-    const column = (gridWidth - 11 * 32) / 12;
-    const columnLeft = (n: number) => gridLeft + n * (column + 32);
-    const span = (n: number) => n * column + (n - 1) * 32;
+  it("only ever rises", () => {
+    const heights = Array.from({ length: 21 }, (_, i) => globePose(horizon, wide, i / 20).y);
+    for (const [i, y] of heights.slice(1).entries()) expect(y).toBeLessThanOrEqual(heights[i]!);
+  });
+});
 
-    // Text on the left and both slots on the right span 6 columns each.
-    const rightSlot = (max: number, top: number) => {
-      const size = Math.min(span(6), max);
-      return { left: columnLeft(6) + span(6) - size, top, width: size, height: size };
-    };
-    const textRight = columnLeft(6) - 32;
+describe("bandOpacity", () => {
+  it("is gone before the first authority is in place", () => {
+    expect(bandOpacity(0)).toBe(1);
+    expect(bandOpacity(-0.2)).toBe(1);
+    expect(bandOpacity(0.5)).toBe(0);
+    expect(bandOpacity(1)).toBe(0);
+  });
+});
 
-    for (const p of steps) {
-      expect(boxAt(rightSlot(520, 100), rightSlot(420, 900), p).left).toBeGreaterThan(textRight);
-    }
+describe("bandLine", () => {
+  it("passes near the bottom of the screen", () => {
+    expect(bandLine(900, 545, 660)).toBeCloseTo(783);
   });
 
-  it("keeps the hero pose when the dock is missing or has no size", () => {
-    const still = { x: 0, y: 0, scale: 1 };
-    expect(globePose(hero, null, 0.7)).toEqual(still);
-    expect(globePose(hero, { left: 0, top: 0, width: 0, height: 0 }, 0.7)).toEqual(still);
-    expect(globePose({ ...hero, width: 0 }, dock, 0.7)).toEqual(still);
+  it("drops below the buttons on a short phone instead of crossing them", () => {
+    expect(bandLine(568, 505, 278) - 0.2 * 278).toBeGreaterThanOrEqual(505);
   });
 });

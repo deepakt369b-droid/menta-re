@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { company, SITE_URL } from "@/lib/content";
-import { useScrollMotion, useGlobeJourney } from "@/lib/motion";
+import { useScrollMotion } from "@/lib/motion";
 import { pageMeta } from "@/lib/seo";
 import { CTABand, FAQSection, TeamGrid, Testimonials } from "@/components/site/Sections";
 import { CredentialsSection } from "@/components/site/CredentialsSection";
@@ -27,7 +27,7 @@ export const Route = createFileRoute("/")({
       {
         rel: "preload",
         as: "image",
-        href: "/images/hero-globe-static.webp",
+        href: "/images/hero-globe-still.webp",
         type: "image/webp",
         fetchPriority: "high",
       },
@@ -41,7 +41,6 @@ function Home() {
   // "pending" until hydrated, so the server never renders WebGL or a second still.
   const [globe, setGlobe] = useState<"pending" | "live" | "still">("pending");
   useScrollMotion(ref);
-  useGlobeJourney(ref);
 
   useEffect(() => {
     const mqReduced = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -54,52 +53,40 @@ function Home() {
 
   return (
     <div ref={ref}>
-      {/* On phones the hero boxes dissolve, so the globe is held at the top of this
-          wrapper while the authority names slide away beneath it. */}
-      <div className="phone:bg-brand">
-        {/* z-10 lets the globe pass in front of the next section on its way to the dock. */}
+      {/* The globe is held on screen behind both sections while their text scrolls past. */}
+      <div className="relative text-white" data-globe-track>
+        <HeroGlobe live={globe === "live"} />
         <section
-          className="relative z-10 flex flex-col phone:contents justify-center bg-brand pb-12 pt-28 text-white sm:pt-32 lg:min-h-svh lg:pb-16 lg:pt-24"
+          className="relative z-10 min-h-svh px-4 pb-40 pt-[clamp(5.75rem,11.5svh,8rem)] text-center sm:px-6 lg:px-8 lg:pt-[clamp(6.5rem,16svh,11rem)]"
           data-home-section="hero"
         >
-          <div className="mx-auto grid w-full max-w-7xl items-center gap-8 px-4 sm:px-6 phone:contents lg:grid-cols-12 lg:px-8">
-            <div className="text-white lg:col-span-6 phone:px-4 phone:pb-6 phone:pt-20">
-              <h1
-                className="text-[2.25rem] leading-[1.1] text-white phone:text-[clamp(1.75rem,min(9.2vw,4.5svh),4rem)] phone:leading-[1.1] lg:text-[clamp(2.75rem,min(4.3vw,7.4vh),4.25rem)] lg:tracking-tight"
-                data-clip
-              >
-                {company.heroHeadline}
-              </h1>
-              <p className="mt-6 max-w-xl text-lg text-white/90">{company.heroSupport}</p>
-              <div className="mt-8 flex flex-wrap items-center gap-6">
-                <Link
-                  to="/contact"
-                  className="inline-flex min-h-12 items-center bg-signal px-6 font-bold text-foreground transition-colors hover:bg-signal-deep"
-                >
-                  Book a consultation
-                </Link>
-                <Link
-                  to="/services"
-                  className="inline-flex min-h-11 items-center font-semibold text-white underline underline-offset-4"
-                >
-                  Explore our services
-                </Link>
-              </div>
-            </div>
-            <div
-              className="pointer-events-none mx-auto aspect-square w-64 sm:w-80 phone:sticky phone:top-16 phone:z-10 phone:flex phone:aspect-auto phone:h-[40svh] phone:w-full phone:justify-center phone:bg-brand lg:col-span-6 lg:mr-0 lg:w-full lg:max-w-[min(620px,72vh)]"
-              data-globe-slot="hero"
-              data-fab-avoid
+          <h1
+            className="mx-auto max-w-[16.5em] text-balance text-[clamp(1.75rem,min(9.7vw,5svh),4rem)] leading-[1.08] tracking-tight text-white lg:text-[clamp(2.75rem,min(5.3vw,8.4svh),6.25rem)]"
+            data-clip
+          >
+            {company.heroHeadline}
+          </h1>
+          <p className="mx-auto mt-5 max-w-xl text-balance text-lg lg:max-w-[48vw] lg:mt-6 lg:text-xl">
+            {company.heroSupport}
+          </p>
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-x-7 gap-y-3 lg:mt-8">
+            <Link
+              to="/contact"
+              className="inline-flex min-h-12 items-center bg-signal px-6 font-bold text-foreground transition-colors hover:bg-signal-deep"
             >
-              <div className="h-full w-full phone:aspect-square phone:w-auto" data-globe>
-                <HeroGlobe live={globe === "live"} />
-              </div>
-            </div>
+              Book a consultation
+            </Link>
+            <Link
+              to="/services"
+              className="inline-flex min-h-11 items-center font-semibold text-white underline underline-offset-4"
+            >
+              Explore our services
+            </Link>
           </div>
         </section>
 
-        <div data-home-section="regulators">
-          <RegulatorRollCall stillGlobe={globe === "still"} />
+        <div className="relative z-10" data-home-section="regulators">
+          <RegulatorRollCall />
         </div>
       </div>
       <div data-home-section="services">

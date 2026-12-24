@@ -17,7 +17,7 @@ Méntämark Global Consulting site + CMS. Facts live in `src/lib/content.ts`; no
 ## Request flow
 
 1. Vite/nitro SSR renders the matched route. `head()` on each route emits meta, canonical and JSON-LD.
-2. Client hydrates; `useScrollMotion` + `useGlobeJourney` in `src/lib/motion.ts` attach GSAP inside `gsap.matchMedia` so everything reverts under `prefers-reduced-motion`.
+2. Client hydrates; `useScrollMotion` in `src/lib/motion.ts` attaches GSAP inside `gsap.matchMedia` so everything reverts under `prefers-reduced-motion`.
 3. Public data reads go through server functions in `src/lib/public.functions.ts` (publishable Supabase client, RLS applies). Admin screens under `src/routes/_authenticated/` use the browser client with RLS; writes to settings use `src/lib/admin.functions.ts` with `requireSupabaseAuth`.
 
 ## Route tree
@@ -27,9 +27,10 @@ Méntämark Global Consulting site + CMS. Facts live in `src/lib/content.ts`; no
 
 ## Home page choreography
 
-- The hero and KeyFigures sections sit inside a `relative` wrapper. A `pointer-events-none absolute inset-0 z-[5]` overlay (`[data-globe-overlay]`) spans both; inside it a `sticky top-0 h-screen` stage carries the globe, so the globe travels with scroll and then releases.
-- A scrubbed GSAP timeline turns/grows/fades the globe across that range; a page-wide ScrollTrigger forwards scroll velocity to the 3D scene through the `globe-scroll-velocity` window event, which boosts the spin in `MentamarkGlobe.tsx`.
-- Mobile skips the overlay: an inline globe renders inside the hero.
+- `[data-globe-track]` in `src/routes/index.tsx` holds the hero, the regulators and, behind them, `HeroGlobe`: a sticky, screen-sized view (`.globe-stage` / `.globe-view`).
+- One renderer in `MentamarkGlobe.tsx` draws the drifting background, the globe and the name band. `globePose` (`src/lib/globe-path.ts`) places the globe from how far the hero has scrolled; the scene step (`--p`) turns it. The starting place comes from the still picture, positioned in `styles.css`.
+- Smoothing the whole canvas, or physically based lighting on the globe, halves the frame rate on Intel laptop graphics. The globe smooths its own outline in `globe-shaders.ts` and only the band strip is multisampled.
+- `hero-globe-still.webp` (globe and glow, transparent, three globe radii wide) shows while loading, with reduced motion or data saver, without WebGL, and on software rendering. Re-render it if the globe shader changes.
 - **Wordmark.** The ring is real geometry, not a texture. `src/components/site/wordmarkPaths.ts` holds Roboto Black glyph outlines (generated once, offline). `MentamarkGlobe.tsx` extrudes each glyph with `ExtrudeGeometry`, places the repeats on the orbit and merges everything into one mesh (`BufferGeometryUtils.mergeGeometries`). One draw call matters: 27 separate meshes halved the frame rate.
 - **Glass material.** `MeshPhysicalMaterial`. True refraction (`transmission`) is enabled only on desktop widths with a hardware GPU; mobile and software renderers get clearcoat plus alpha blending. The choice is made once at mount by reading the renderer string.
 

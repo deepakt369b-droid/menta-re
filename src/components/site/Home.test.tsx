@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { createElement, type ComponentType, type ReactNode } from "react";
 import { render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -43,7 +44,6 @@ vi.mock("@tanstack/react-router", () => ({
 vi.mock("@/lib/motion", async (original) => ({
   ...(await original<typeof import("@/lib/motion")>()),
   useScrollMotion: vi.fn(),
-  useGlobeJourney: vi.fn(),
 }));
 vi.mock("@/components/site/MentamarkGlobe", () => ({
   MentamarkGlobe: () => <div data-testid="globe" />,
@@ -103,29 +103,39 @@ describe("home page", () => {
   it.each([
     ["desktop", true],
     ["mobile", false],
-  ])("mounts one live MentamarkGlobe in the hero slot on %s", async (_name, desktop) => {
-    stubEnvironment(desktop, false);
-    const { container } = render(createElement(options.component));
+  ])(
+    "mounts one live globe behind both the hero and the regulators on %s",
+    async (_name, desktop) => {
+      stubEnvironment(desktop, false);
+      const { container } = render(createElement(options.component));
 
-    await waitFor(() => expect(screen.getAllByTestId("globe")).toHaveLength(1), { timeout: 4000 });
-    expect(container.querySelector('[data-globe-slot="hero"]')).toContainElement(
-      screen.getByTestId("globe"),
-    );
-  });
+      await waitFor(() => expect(screen.getAllByTestId("globe")).toHaveLength(1), {
+        timeout: 4000,
+      });
+      const track = container.querySelector("[data-globe-track]")!;
+      expect(track).toContainElement(screen.getByTestId("globe"));
+      for (const section of ["hero", "regulators"]) {
+        expect(track.querySelector(`[data-home-section="${section}"]`)).not.toBeNull();
+      }
+      // Behind the text: the globe comes first and nothing in it can take a click.
+      expect(track.firstElementChild).toHaveClass("globe-stage");
+      expect(track.firstElementChild).toHaveAttribute("aria-hidden", "true");
+    },
+  );
 
-  it("reserves an empty dock beside the regulators", () => {
-    const { container } = render(createElement(options.component));
-    const dock = container.querySelector(
-      '[data-home-section="regulators"] [data-globe-slot="dock"]',
-    );
-    expect(dock).not.toBeNull();
+  it("lets go of the globe with the last authority, not a screen later", () => {
+    // A negative margin would let the sticky globe hang over the next section.
+    const css = readFileSync("src/styles.css", "utf8");
+    expect(css).toMatch(/\.globe-stage \{[^}]*position: absolute;\s*inset: 0;/);
+    expect(css).toMatch(/\.globe-view \{[^}]*position: sticky;/);
+    expect(css.match(/\.globe-view \{[^}]*\}/)?.[0]).not.toContain("margin");
   });
 
   it("shows the still image instead of WebGL with reduced motion", () => {
     stubEnvironment(false, true);
     const { container } = render(createElement(options.component));
 
-    expect(container.querySelectorAll('img[src="/images/hero-globe-static.webp"]')).toHaveLength(2);
+    expect(container.querySelectorAll('img[src="/images/hero-globe-still.webp"]')).toHaveLength(1);
     expect(screen.queryByTestId("globe")).not.toBeInTheDocument();
   });
 
@@ -205,7 +215,7 @@ describe("home page", () => {
     const scenes = Array.from(container.querySelectorAll(".scene-root"), (scene) =>
       scene.closest("[data-home-section]")?.getAttribute("data-home-section"),
     );
-    expect(scenes).toEqual(["services", "industries", "engagement", "team"]);
+    expect(scenes).toEqual(["regulators", "services", "industries", "engagement", "team"]);
   });
 
   it("lists financial institutions and DNFBPs in the industries section", () => {

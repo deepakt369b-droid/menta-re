@@ -32,7 +32,6 @@ vi.mock("@tanstack/react-start", () => ({ useServerFn: () => vi.fn(async () => [
 vi.mock("@/lib/motion", async (original) => ({
   ...(await original<typeof import("@/lib/motion")>()),
   useScrollMotion: vi.fn(),
-  useGlobeJourney: vi.fn(),
 }));
 
 type Options = {
