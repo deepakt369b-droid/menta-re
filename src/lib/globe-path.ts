@@ -44,3 +44,33 @@ export const bandLine = (viewHeight: number, contentBottom: number, r: number) =
 
 /** The name band belongs to the hero: it is gone before the authorities arrive. */
 export const bandOpacity = (rise: number) => clamp01(1 - 2.5 * clamp01(rise));
+
+type Ring = { orbit: number; bandTilt: number; axialTilt: number; near: number };
+type Letters = { bottom: number; top: number; inner: number; outer: number };
+
+/**
+ * The strip of screen the band's front letters pass through, in globe radii above (hi)
+ * and below (lo) the front of the ring. The axial tilt lifts them on one side and drops
+ * them on the other, so it is measured all the way round rather than assumed.
+ */
+export function bandStrip(lift: number, ring: Ring, letters: Letters) {
+  const middle = lift - Math.sin(ring.bandTilt) * ring.orbit;
+  let lo = 0;
+  let hi = 0;
+  for (let turn = 0; turn < Math.PI * 2; turn += 0.005) {
+    for (const radius of [letters.inner, letters.outer]) {
+      for (const y of [letters.bottom, letters.top]) {
+        const z = y * Math.sin(ring.bandTilt) + radius * Math.cos(turn) * Math.cos(ring.bandTilt);
+        if (z <= ring.near) continue;
+        const tipped =
+          y * Math.cos(ring.bandTilt) - radius * Math.cos(turn) * Math.sin(ring.bandTilt);
+        const height =
+          radius * Math.sin(turn) * Math.sin(ring.axialTilt) +
+          (tipped + lift) * Math.cos(ring.axialTilt);
+        lo = Math.min(lo, height - middle);
+        hi = Math.max(hi, height - middle);
+      }
+    }
+  }
+  return { lo: lo - 0.02, hi: hi + 0.02 };
+}

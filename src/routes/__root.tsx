@@ -111,8 +111,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     return {
       meta,
       links: [
-        { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
-        { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
+        { rel: "icon", sizes: "48x48", href: "/favicon.ico?v=2" },
+        { rel: "icon", type: "image/svg+xml", href: "/favicon.svg?v=2" },
+        { rel: "apple-touch-icon", href: "/apple-touch-icon.png?v=2" },
         {
           rel: "preload",
           as: "font",

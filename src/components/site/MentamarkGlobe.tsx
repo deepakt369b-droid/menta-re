@@ -9,7 +9,7 @@ import {
   GLOBE_FRAGMENT,
   GLOBE_VERTEX,
 } from "@/components/site/globe-shaders";
-import { bandLine, bandOpacity, globePose, type Globe } from "@/lib/globe-path";
+import { bandLine, bandOpacity, bandStrip, globePose, type Globe } from "@/lib/globe-path";
 import { acquireWebglSlot, releaseWebglSlot } from "@/lib/webgl-slots";
 
 type GlobeModule = typeof import("three");
@@ -41,8 +41,8 @@ const N_ARCS = 3;
 const WORD_ARC_FILL = 0.5;
 /** Band tilt towards the reader, in radians. */
 const BAND_TILT = 0.17;
-/** Half the height of the strip the front letters pass through, in globe radii. */
-const STRIP_REACH = 0.3;
+/** Letters nearer the reader than this, in globe radii, can be seen. */
+const BAND_NEAR = 0.3;
 const AXIAL_TILT = 0.16;
 /** Turns the Gulf to the front. */
 const GULF = -2.35;
@@ -361,7 +361,7 @@ async function mountScene(host: HTMLDivElement, callbacks: SceneCallbacks) {
       .replace("#include <common>", "#include <common>\nvarying float vNear;\nuniform float uFade;")
       .replace(
         "#include <color_fragment>",
-        "#include <color_fragment>\ndiffuseColor.a *= uFade * smoothstep(0.3, 0.62, vNear);\nif (diffuseColor.a < 0.01) discard;",
+        `#include <color_fragment>\ndiffuseColor.a *= uFade * smoothstep(${BAND_NEAR}, 0.62, vNear);\nif (diffuseColor.a < 0.01) discard;`,
       );
   };
   const band = new THREE.Mesh(
@@ -381,6 +381,18 @@ async function mountScene(host: HTMLDivElement, callbacks: SceneCallbacks) {
     ),
     bandMaterial,
   );
+  // How high and how far out the letters stand, which fixes the strip they need.
+  const letters = { bottom: Infinity, top: -Infinity, inner: Infinity, outer: 0 };
+  const points = band.geometry.getAttribute("position");
+  for (let i = 0; i < points.count; i++) {
+    const radius = Math.hypot(points.getX(i), points.getZ(i));
+    letters.bottom = Math.min(letters.bottom, points.getY(i));
+    letters.top = Math.max(letters.top, points.getY(i));
+    letters.inner = Math.min(letters.inner, radius);
+    letters.outer = Math.max(letters.outer, radius);
+  }
+  const ring = { orbit: ORBIT, bandTilt: BAND_TILT, axialTilt: AXIAL_TILT, near: BAND_NEAR };
+  let span = { lo: 0, hi: 0 };
   const bandAxis = new THREE.Group();
   bandAxis.rotation.x = BAND_TILT;
   bandAxis.add(band);
@@ -427,10 +439,11 @@ async function mountScene(host: HTMLDivElement, callbacks: SceneCallbacks) {
       r: size / 3,
     };
     const ratio = renderer.getPixelRatio();
-    strip.setSize(view.width * ratio, 2 * STRIP_REACH * horizon.r * ratio);
     const last = hero?.lastElementChild as HTMLElement | null | undefined;
     const line = bandLine(view.height, last ? last.offsetTop + last.offsetHeight : 0, horizon.r);
     bandAxis.position.y = (horizon.y - line) / horizon.r + Math.sin(BAND_TILT) * ORBIT;
+    span = bandStrip(bandAxis.position.y, ring, letters);
+    strip.setSize(view.width * ratio, (span.hi - span.lo) * horizon.r * ratio);
   };
 
   // ── Animation loop, paused while off screen ────────
@@ -450,9 +463,10 @@ async function mountScene(host: HTMLDivElement, callbacks: SceneCallbacks) {
     // The strip of screen, y up, that the letters can reach.
     const middle =
       view.height - pose.y + bandAxis.position.y * pose.r - Math.sin(BAND_TILT) * ORBIT * pose.r;
-    const reach = pose.r * STRIP_REACH;
-    camera.bottom = middle - reach;
-    camera.top = middle + reach;
+    const floor = middle + span.lo * pose.r;
+    const height = (span.hi - span.lo) * pose.r;
+    camera.bottom = floor;
+    camera.top = floor + height;
     camera.updateProjectionMatrix();
     renderer.setRenderTarget(strip);
     renderer.setClearColor(0x000000, 0);
@@ -462,7 +476,7 @@ async function mountScene(host: HTMLDivElement, callbacks: SceneCallbacks) {
     camera.bottom = 0;
     camera.top = view.height;
     camera.updateProjectionMatrix();
-    renderer.setViewport(0, middle - reach, view.width, 2 * reach);
+    renderer.setViewport(0, floor, view.width, height);
     renderer.autoClear = false;
     renderer.render(overlayScene, camera);
     renderer.autoClear = true;

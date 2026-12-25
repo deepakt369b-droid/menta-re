@@ -36,8 +36,9 @@ describe("image manifest", () => {
 
   it("links a tab icon and a phone icon cut from the client's logo", () => {
     const head = readFileSync(path.join(ROOT, "src/routes/__root.tsx"), "utf8");
-    for (const icon of ["favicon.svg", "apple-touch-icon.png"]) {
-      expect(head).toContain(`"/${icon}"`);
+    for (const icon of ["favicon.ico", "favicon.svg", "apple-touch-icon.png"]) {
+      // Versioned, or browsers keep showing the icon they cached from this address.
+      expect(head).toContain(`"/${icon}?v=2"`);
       expect(existsSync(path.join(ROOT, "public", icon))).toBe(true);
     }
   });

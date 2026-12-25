@@ -107,7 +107,7 @@ describe("search titles and descriptions", () => {
     expect(tooLong.map((p) => `${p.name} ${p.title.length}/${p.description.length}`)).toEqual([]);
     expect(new Set(pages.map((p) => p.title)).size).toBe(pages.length);
     expect(new Set(pages.map((p) => p.description)).size).toBe(pages.length); // The first import of every route is slow on a cold start.
-  }, 30_000);
+  }, 90_000);
 });
 
 describe("facts that a rewrite must not change", () => {
