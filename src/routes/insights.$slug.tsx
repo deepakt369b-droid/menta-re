@@ -88,7 +88,7 @@ async function loadArticle(slug: string): Promise<InsightArticle | null> {
     seoTitle: briefing.seoTitle,
     seoDescription: briefing.summary,
     coverUrl: coverForIndex(idx),
-    coverAlt: `${briefing.title} — UAE financial architecture`,
+    coverAlt: `Illustrative photo for ${briefing.title}`,
     publishedAt: null,
     updatedAt: null,
     body: null,
@@ -185,7 +185,7 @@ function BriefingBody({ briefing }: { briefing: Briefing }) {
         {briefing.regulator.split(" · ").join(", ")}
       </p>
       <p className="font-jakarta mt-8 text-pretty text-[17px] leading-[1.75] text-muted-foreground">
-        Prepared and tailored to your entity&apos;s UAE supervisor and business model.
+        We prepare each briefing for your UAE supervisor and business model.
       </p>
     </>
   );
@@ -288,7 +288,7 @@ function InsightDetailPage() {
 
       <RelatedArticles slug={article.slug} />
       <PageCta title="Discuss this subject with our advisory team">
-        Arrange a confidential consultation scoped to your UAE licensing framework.
+        Ask for a confidential consultation that fits your UAE licence.
       </PageCta>
     </div>
   );

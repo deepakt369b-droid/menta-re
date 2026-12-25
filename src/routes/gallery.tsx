@@ -43,7 +43,7 @@ function buildCanonicalGalleryDeck(): GalleryDeckItem[] {
     modules: [...programme.modules],
     image: {
       src: FALLBACK_GALLERY_IMAGES[idx] ?? FALLBACK_GALLERY_IMAGES[0]!,
-      alt: `${programme.title} — illustrative UAE financial & boardroom scene`,
+      alt: `Illustrative photo for ${programme.title}`,
       width: 1200,
       height: 800,
       illustrative: true,
@@ -102,7 +102,7 @@ export const Route = createFileRoute("/gallery")({
       "UAE AML/CFT training for boards, MLROs and front-line teams, plus inspection readiness workshops and advisory briefings. View the programmes.",
       {
         image: `${SITE_URL}/images/og/og-gallery.jpg`,
-        imageAlt: "Training & Engagements — Méntämark Global Consulting",
+        imageAlt: "Training & Engagements, Méntämark Global Consulting",
       },
     ),
     links: [{ rel: "canonical", href: `${SITE_URL}/gallery` }],
@@ -123,7 +123,7 @@ function GalleryPage() {
       </PageHero>
       <ProgrammeReel items={deckItems} />
       <PageCta title="Planning a board briefing or MLRO workshop?" action="Schedule a session">
-        Every training programme is tailored to your sector, rulebook and inspection scope.
+        We tailor each training programme to your sector, rulebook and inspection scope.
       </PageCta>
     </div>
   );

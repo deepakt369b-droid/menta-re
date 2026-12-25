@@ -152,7 +152,7 @@ describe("/services", () => {
     fireEvent.click(screen.getByRole("button", { name: /Send enquiry/i }));
     expect(
       await screen.findByText(
-        "Your enquiry has been received. Our senior advisory team will review your scope and follow up directly.",
+        "We have received your enquiry. Our senior advisory team will review it and contact you directly.",
       ),
     ).toBeInTheDocument();
   });

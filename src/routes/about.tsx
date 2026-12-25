@@ -50,7 +50,7 @@ export const Route = createFileRoute("/about")({
       "Meet the former Central Bank examiner and senior banking, audit and AML practitioners behind Méntämark's UAE compliance advisory. Book a call.",
       {
         image: `${SITE_URL}/images/og/og-about.jpg`,
-        imageAlt: "Senior Leadership — Méntämark Global Consulting",
+        imageAlt: "Senior Leadership, Méntämark Global Consulting",
       },
     ),
     links: [{ rel: "canonical", href: `${SITE_URL}/about` }],
@@ -72,7 +72,7 @@ function AboutPage() {
     <div ref={ref} className="overflow-x-clip">
       <PageHero
         crumb="About"
-        title="Insight into supervisory expectations, practicality in execution"
+        title="Led by people who know what supervisors expect"
         image={{
           src: "/images/stock/insight-02.webp",
           alt: "Glass office buildings and palm trees in Dubai",

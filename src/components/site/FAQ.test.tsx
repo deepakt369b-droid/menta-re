@@ -23,9 +23,7 @@ describe("FAQSection", () => {
     const question = screen.getByText("What does Méntämark do?");
     fireEvent.click(question.closest("button")!);
     expect(
-      screen.getByText(
-        /We are a practical regulatory compliance and risk advisory firm helping Financial Institutions/,
-      ),
+      screen.getByText(/We are a regulatory compliance and risk advisory firm in the UAE/),
     ).toBeInTheDocument();
   });
 
@@ -35,15 +33,11 @@ describe("FAQSection", () => {
     const button = question.closest("button")!;
     fireEvent.click(button);
     expect(
-      screen.getByText(
-        /We are a practical regulatory compliance and risk advisory firm helping Financial Institutions/,
-      ),
+      screen.getByText(/We are a regulatory compliance and risk advisory firm in the UAE/),
     ).toBeInTheDocument();
     fireEvent.click(button);
     expect(
-      screen.queryByText(
-        /We are a practical regulatory compliance and risk advisory firm helping Financial Institutions/,
-      ),
+      screen.queryByText(/We are a regulatory compliance and risk advisory firm in the UAE/),
     ).not.toBeInTheDocument();
   });
 });

@@ -11,14 +11,21 @@ vi.mock("@tanstack/react-router", () => ({
     children,
     onClick,
     className,
+    "aria-label": label,
   }: {
+    "aria-label"?: string;
     to: string;
     hash?: string;
     children: ReactNode;
     onClick?: () => void;
     className?: string;
   }) => (
-    <a href={hash ? `${to}#${hash}` : to} onClick={onClick} className={className}>
+    <a
+      href={hash ? `${to}#${hash}` : to}
+      onClick={onClick}
+      className={className}
+      aria-label={label}
+    >
       {children}
     </a>
   ),
@@ -48,9 +55,9 @@ it("releases the mobile menu scroll lock when the screen changes to desktop", ()
   expect(listeners.size).toBe(0);
 });
 
-it("renders the Méntämark brand name correctly", () => {
+it("names the home link after the brand", () => {
   render(<SiteHeader />);
-  expect(screen.getByText("Méntämark")).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "Méntämark home" })).toBeInTheDocument();
 });
 
 it("lists the navigation in order, with the logo linking home", () => {
@@ -66,7 +73,7 @@ it("lists the navigation in order, with the logo linking home", () => {
     "Gallery",
     "Contact",
   ]);
-  expect(screen.getByRole("link", { name: "Méntämark" })).toHaveAttribute("href", "/");
+  expect(screen.getByRole("link", { name: "Méntämark home" })).toHaveAttribute("href", "/");
 });
 
 it("points Industries at the home section from any page", () => {

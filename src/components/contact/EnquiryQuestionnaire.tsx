@@ -138,7 +138,7 @@ function EntityStep({
         What type of regulated entity are you?
       </h3>
       <p className="mt-2 font-jakarta text-pretty text-sm text-muted-foreground">
-        Select your primary classification so we align our scope to the right supervisory framework.
+        Select your primary classification so we can match the scope to your supervisor.
       </p>
 
       <div
@@ -480,7 +480,7 @@ export function EnquiryQuestionnaire({
             tabIndex={-1}
             className="font-jakarta text-balance text-2xl font-bold text-brand outline-none lg:text-[26px]"
           >
-            Where should our senior advisors reach you?
+            How should we reach you?
           </h3>
           <p className="font-jakarta text-xs text-muted-foreground">
             Scope:{" "}
@@ -559,7 +559,7 @@ export function EnquiryQuestionnaire({
                 onChange={(e) => setDraft((p) => ({ ...p, message: e.target.value }))}
                 aria-invalid={errors["message"] ? true : undefined}
                 aria-describedby={errors["message"] ? "message-error" : undefined}
-                placeholder="Share your supervisory authority, inspection deadline, or objectives..."
+                placeholder="For example: supervised by the CBUAE, inspection due in March"
                 className={CONTROL}
                 readOnly={loading}
               />

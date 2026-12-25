@@ -25,7 +25,7 @@ export function PurposeSection() {
     <section aria-labelledby="purpose-heading" className="bg-background py-20 lg:py-32">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <h2 id="purpose-heading" className={`max-w-4xl text-brand ${HEADING}`} data-clip>
-          Trust is built on how you operate
+          What we are here to do
         </h2>
         <div className="mt-14 lg:mt-24">
           {statements.map((statement) => (

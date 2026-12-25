@@ -1,7 +1,7 @@
-import { initialsOf, type TeamProfile } from "@/lib/team";
+import type { TeamProfile } from "@/lib/team";
 import { cn } from "@/lib/utils";
 
-/** Stock placeholders get no alternative text: they must not be named as the person. */
+/** A client photograph, or an empty panel of the same shape until one is supplied. */
 export function TeamPortrait({
   profile,
   squareClassName,
@@ -15,10 +15,9 @@ export function TeamPortrait({
     return (
       <div
         aria-hidden
-        className="flex h-full w-full items-center justify-center font-jakarta text-[8rem] font-bold text-white/25"
-      >
-        {initialsOf(profile.name)}
-      </div>
+        data-portrait-blank
+        className="mx-auto aspect-[4/5] h-full max-w-full border border-white/20 bg-white/[0.07]"
+      />
     );
   }
   // Site portraits are transparent cutouts that stand on the floor; uploads are square photos.
@@ -26,7 +25,7 @@ export function TeamPortrait({
   return (
     <img
       src={portrait.src}
-      alt={portrait.illustrative ? "" : portrait.alt}
+      alt={portrait.alt}
       width={portrait.width}
       height={portrait.height}
       loading="lazy"

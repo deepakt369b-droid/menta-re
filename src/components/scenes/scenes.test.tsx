@@ -2,7 +2,7 @@ import { fireEvent, act, render, screen, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { engagement, regulatoryMatrix, services } from "@/lib/content";
-import { getCanonicalTeamProfiles } from "@/lib/team";
+import { getCanonicalTeamProfiles, mergeCmsTeamProfiles } from "@/lib/team";
 import { EngagementScene } from "./EngagementScene";
 import { IndustriesScene } from "./IndustriesScene";
 import { RegulatorRollCall } from "./RegulatorRollCall";
@@ -175,12 +175,27 @@ describe("EngagementScene", () => {
 });
 
 describe("TeamScene", () => {
-  it("marks stock portraits as placeholders, and real ones not", () => {
+  it("shows client photos only, and a blank panel for everyone else", () => {
     stubScene(false);
     render(<TeamScene profiles={profiles} />);
     const card = (name: string) => screen.getByRole("heading", { name }).closest("li")!;
-    expect(card("Chaudhry Zayed")).toHaveTextContent("Placeholder photo");
-    expect(card("Biju K. C.")).not.toHaveTextContent("Placeholder photo");
+    for (const name of ["Biju K. C.", "Jayaram K. R.", "Viju C. A."]) {
+      expect(card(name).querySelector("img")).toHaveAttribute("alt", name);
+    }
+    for (const name of ["Chaudhry Zayed", "Aslesha A.", "Reeja Abraham", "Anju Francis"]) {
+      const blank = card(name).querySelector("[data-portrait-blank]")!;
+      expect(blank).toBeEmptyDOMElement();
+      expect(card(name).querySelector("img, svg")).toBeNull();
+      expect(card(name)).not.toHaveTextContent("Placeholder photo");
+    }
+  });
+
+  it("replaces the blank panel once a photo is uploaded in the CMS", () => {
+    stubScene(false);
+    const merged = mergeCmsTeamProfiles([{ name: "Anju Francis", portrait_url: "/u/anju.webp" }]);
+    render(<TeamScene profiles={merged} />);
+    const card = screen.getByRole("heading", { name: "Anju Francis" }).closest("li")!;
+    expect(card.querySelector("img")).toHaveAttribute("src", "/u/anju.webp");
   });
 
   it("adds people published in the CMS", async () => {

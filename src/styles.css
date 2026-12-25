@@ -249,15 +249,6 @@ body {
   min-height: 100svh;
   min-height: 100dvh;
 }
-/* Footer wordmark: flat, set as large as the page allows. */
-@utility footer-wordmark {
-  font-weight: 700;
-  letter-spacing: -0.04em;
-  line-height: 0.9;
-  color: var(--color-background);
-  user-select: none;
-}
-
 /* Buttons: default / hover / focus-visible / active / disabled / loading / error */
 @utility btn {
   display: inline-flex;
@@ -736,21 +727,21 @@ body:has([role="dialog"][aria-modal="true"]) [data-whatsapp-fab] {
   max-width: none;
 }
 
-/* Navbar: tinted liquid glass. The only glass on the site. */
+/* Navbar: light liquid glass, so the logo keeps its own colours. The only glass on the site. */
 :root {
-  /* nav-glass.test.ts checks these three against white text over a white page. */
-  --glass-color: color-mix(in srgb, var(--brand), var(--brand-deep));
-  --glass-tint: 74%;
-  --glass-dim: 70%;
-  --glass-drop: 14%;
+  /* nav-glass.test.ts checks these two against indigo text over black and white. */
+  --glass-tint: 88%;
+  --glass-drop: 10%;
   --liquid: cubic-bezier(0.22, 1, 0.36, 1);
 }
 @layer components {
   .nav-glass {
-    background-color: var(--brand-deep);
+    background-color: var(--secondary);
+    border: 1px solid transparent;
     box-shadow:
-      0 14px 32px -14px oklch(0.2 0.1 273 / 0.55),
-      0 2px 6px oklch(0.2 0.1 273 / 0.2);
+      0 0 0 1px oklch(0.4 0.14 273 / 0.14),
+      0 14px 32px -14px oklch(0.2 0.1 273 / 0.45),
+      0 2px 6px oklch(0.2 0.1 273 / 0.14);
   }
   /* Light caught by the rim: bright on the top left, faint along the sides. */
   .nav-glass::after {
@@ -760,17 +751,17 @@ body:has([role="dialog"][aria-modal="true"]) [data-whatsapp-fab] {
     border-radius: inherit;
     pointer-events: none;
     box-shadow:
-      inset 0 1px 0 oklch(1 0 0 / 0.5),
-      inset 0 0 0 1px oklch(1 0 0 / 0.14),
-      inset 0 -10px 16px -12px oklch(1 0 0 / 0.35),
-      inset 0 10px 14px -12px oklch(1 0 0 / 0.4);
+      inset 0 1px 0 oklch(1 0 0 / 0.9),
+      inset 0 0 0 1px oklch(1 0 0 / 0.55),
+      inset 0 -10px 16px -12px oklch(0.4 0.14 273 / 0.2),
+      inset 0 10px 14px -12px oklch(1 0 0 / 0.9);
   }
   @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
     @media not (prefers-reduced-transparency: reduce) {
       .nav-glass {
-        background-color: color-mix(in srgb, var(--glass-color) var(--glass-tint), transparent);
-        -webkit-backdrop-filter: blur(14px) saturate(1.6) brightness(var(--glass-dim));
-        backdrop-filter: blur(14px) saturate(1.6) brightness(var(--glass-dim));
+        background-color: color-mix(in srgb, var(--secondary) var(--glass-tint), transparent);
+        -webkit-backdrop-filter: blur(14px) saturate(1.6);
+        backdrop-filter: blur(14px) saturate(1.6);
       }
     }
   }
@@ -786,15 +777,15 @@ body:has([role="dialog"][aria-modal="true"]) [data-whatsapp-fab] {
     opacity: 0;
     background: linear-gradient(
       170deg,
-      oklch(1 0 0 / 0.75),
-      oklch(1 0 0 / 0.16) 45%,
-      oklch(1 0 0 / 0.4)
+      oklch(0.4 0.14 273 / 0.3),
+      oklch(0.4 0.14 273 / 0.08) 45%,
+      oklch(0.4 0.14 273 / 0.2)
     );
     clip-path: inset(4px var(--drop-r) 4px var(--drop-l) round 1.5rem);
   }
   .nav-drop::before {
     content: "";
-    background: linear-gradient(var(--brand), color-mix(in srgb, var(--brand) 78%, white));
+    background: color-mix(in srgb, var(--brand) var(--glass-drop), var(--secondary));
     clip-path: inset(5px calc(var(--drop-r) + 1px) 5px calc(var(--drop-l) + 1px) round 1.4375rem);
   }
   .nav-links[data-drop] .nav-drop {
@@ -828,23 +819,24 @@ body:has([role="dialog"][aria-modal="true"]) [data-whatsapp-fab] {
   .nav-bead,
   .nav-tile {
     box-shadow:
-      inset 0 1px 0 oklch(1 0 0 / 0.55),
-      inset 0 0 0 1px oklch(1 0 0 / 0.12),
-      inset 0 -8px 12px -8px oklch(0.2 0.1 273 / 0.35),
-      0 4px 10px -4px oklch(0.2 0.1 273 / 0.5);
+      inset 0 1px 0 oklch(1 0 0 / 0.7),
+      inset 0 0 0 1px oklch(0.4 0.14 273 / 0.12),
+      inset 0 -8px 12px -8px oklch(0.2 0.1 273 / 0.2),
+      0 4px 10px -4px oklch(0.2 0.1 273 / 0.3);
   }
   .nav-cta {
     background-color: var(--signal);
   }
   .nav-bead,
   .nav-tile {
-    background-color: oklch(1 0 0 / var(--glass-drop));
+    background-color: color-mix(in srgb, var(--brand) var(--glass-drop), transparent);
   }
   .nav-tile {
     --nav-icon: clamp(2.5rem, 8.5svh, 4.5rem);
   }
   .nav-tile[data-current] {
     background-color: var(--brand);
+    color: var(--background);
     box-shadow: inset 0 0 0 2px var(--signal);
   }
   @media (hover: hover) {
@@ -853,6 +845,7 @@ body:has([role="dialog"][aria-modal="true"]) [data-whatsapp-fab] {
     }
     .nav-tile:hover {
       background-color: var(--brand);
+      color: var(--background);
     }
   }
 }

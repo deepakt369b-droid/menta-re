@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { LAND } from "@/components/site/globeLand";
+import { WORDMARK_MARKS } from "@/components/site/wordmarkMarks";
 import { WORDMARK_GLYPHS, WORDMARK_WIDTH, type GlyphCmd } from "@/components/site/wordmarkPaths";
 import {
   BACKDROP_FRAGMENT,
@@ -148,13 +149,19 @@ function glyphToShapes(THREE: GlobeModule, cmds: GlyphCmd[], offsetX: number) {
 }
 
 /** One extruded glyph, centred on its cap height and depth (unit scale). */
-function buildGlyphGeometry(THREE: GlobeModule, cmds: GlyphCmd[], offsetX: number, depth: number) {
+function buildGlyphGeometry(
+  THREE: GlobeModule,
+  cmds: GlyphCmd[],
+  offsetX: number,
+  depth: number,
+  bevel: number,
+) {
   const shapes = glyphToShapes(THREE, cmds, offsetX) as import("three").Shape[];
   const geo = new THREE.ExtrudeGeometry(shapes, {
     depth,
     bevelEnabled: true,
     bevelThickness: depth * 0.18,
-    bevelSize: depth * 0.14,
+    bevelSize: depth * bevel,
     bevelSegments: 2,
     curveSegments: 4,
   });
@@ -165,7 +172,8 @@ function buildGlyphGeometry(THREE: GlobeModule, cmds: GlyphCmd[], offsetX: numbe
 /**
  * All wordmark repeats as ONE merged geometry. A single draw call keeps the
  * physically-based glass shader cheap; 27 separate meshes dropped the frame
- * rate by more than half.
+ * rate by more than half. Letters and marks are coloured per vertex for the
+ * same reason.
  */
 function buildWordmarkGeometry(
   THREE: GlobeModule,
@@ -174,15 +182,22 @@ function buildWordmarkGeometry(
   depth: number,
   radius: number,
   arcSpan: number,
+  letterColor: import("three").Color,
+  markColor: import("three").Color,
 ) {
-  // Build each distinct glyph once, at cap height 1.
-  const unit = new Map<string, import("three").BufferGeometry>();
-  for (const g of WORDMARK_GLYPHS) {
-    if (!unit.has(g.ch)) {
-      const geo = buildGlyphGeometry(THREE, g.cmds, -g.adv / 2, depth / capHeight);
-      unit.set(g.ch, geo);
-    }
-  }
+  const parts = [
+    ...WORDMARK_GLYPHS.map((shape) => ({ shape, color: letterColor, bevel: 0.14 })),
+    ...WORDMARK_MARKS.map((shape) => ({ shape, color: markColor, bevel: 0.04 })),
+  ];
+  // Build each part once, at cap height 1.
+  const unit = parts.map(({ shape, color, bevel }) => {
+    const geo = buildGlyphGeometry(THREE, shape.cmds, -shape.adv / 2, depth / capHeight, bevel);
+    const count = geo.getAttribute("position").count;
+    const colors = new Float32Array(count * 3);
+    for (let i = 0; i < count; i++) color.toArray(colors, i * 3);
+    geo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+    return geo;
+  });
   const placed: import("three").BufferGeometry[] = [];
   const m = new THREE.Matrix4();
   const q = new THREE.Quaternion();
@@ -190,17 +205,17 @@ function buildWordmarkGeometry(
   const scl = new THREE.Vector3(capHeight, capHeight, capHeight);
   for (let r = 0; r < N_ARCS; r++) {
     const base = r * arcSpan;
-    for (const g of WORDMARK_GLYPHS) {
-      const centre = (g.x + g.adv / 2) / WORDMARK_WIDTH; // 0..1 across the word
+    parts.forEach(({ shape }, part) => {
+      const centre = (shape.x + shape.adv / 2) / WORDMARK_WIDTH; // 0..1 across the word
       const angle = base + (centre - 0.5) * arcSpan * WORD_ARC_FILL;
       // Local +Z is the outward normal, local X runs along the ring tangent.
       pos.set(Math.sin(angle) * radius, 0, Math.cos(angle) * radius);
       q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), angle);
       m.compose(pos, q, scl);
-      const geo = unit.get(g.ch)!.clone();
+      const geo = unit[part]!.clone();
       geo.applyMatrix4(m);
       placed.push(geo);
-    }
+    });
   }
   const merged = mergeGeometries(placed);
   unit.forEach((g) => g.dispose());
@@ -327,7 +342,7 @@ async function mountScene(host: HTMLDivElement, callbacks: SceneCallbacks) {
   const capHeight = (ORBIT * arc * WORD_ARC_FILL) / WORDMARK_WIDTH;
   const bandFade = { value: 1 };
   const bandMaterial = new THREE.MeshStandardMaterial({
-    color: 0xf4f8ff,
+    vertexColors: true,
     roughness: 0.25,
     envMap,
     envMapIntensity: 1,
@@ -350,7 +365,20 @@ async function mountScene(host: HTMLDivElement, callbacks: SceneCallbacks) {
       );
   };
   const band = new THREE.Mesh(
-    buildWordmarkGeometry(THREE, mergeGeometries, capHeight, capHeight * 0.42, ORBIT, arc),
+    buildWordmarkGeometry(
+      THREE,
+      mergeGeometries,
+      capHeight,
+      capHeight * 0.42,
+      ORBIT,
+      arc,
+      new THREE.Color(0xf4f8ff),
+      // Colour-managed (unlike `token`, which feeds raw shaders). The deeper amber,
+      // because the studio lighting on the band lifts it back to the logo's amber.
+      new THREE.Color(
+        getComputedStyle(document.documentElement).getPropertyValue("--signal-deep").trim(),
+      ),
+    ),
     bandMaterial,
   );
   const bandAxis = new THREE.Group();

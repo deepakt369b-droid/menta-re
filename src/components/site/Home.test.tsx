@@ -228,7 +228,7 @@ describe("home page", () => {
 
   it("positions the firm beyond AML/CFT in the page title", () => {
     expect(options.head().meta).toContainEqual({
-      title: "Méntämark Global Consulting — Compliance, Risk, Audit & Training Advisory in the UAE",
+      title: "AML & Compliance Advisory in the UAE | Méntämark",
     });
   });
 });

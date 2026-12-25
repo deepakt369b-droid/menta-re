@@ -79,11 +79,12 @@ describe("/about", () => {
         .map((h) => h.textContent),
     ).toEqual(associates.map((a) => a.name));
 
-    // Stock placeholders are labelled and never named as the person.
+    // No client photo yet: a blank panel, never a stand-in picture.
     for (const name of ["Chaudhry Zayed", "Aslesha A.", "Reeja Abraham", "Anju Francis"]) {
-      expect(screen.queryByAltText(name)).not.toBeInTheDocument();
       const card = screen.getByRole("heading", { level: 4, name }).closest("article")!;
-      expect(card).toHaveTextContent("Placeholder photo");
+      expect(card.querySelector("[data-portrait-blank]")).toBeEmptyDOMElement();
+      expect(card.querySelector("img")).toBeNull();
+      expect(card).not.toHaveTextContent("Placeholder photo");
     }
     expect(screen.getByAltText("Biju K. C.")).toBeInTheDocument();
     expect(screen.queryByText("Full profile")).not.toBeInTheDocument();

@@ -52,7 +52,7 @@ export function WhatsAppButton() {
       ref={ref}
       data-whatsapp-fab
       style={isHidden ? { opacity: 0, visibility: "hidden" } : undefined}
-      href={`https://wa.me/${number}?text=${encodeURIComponent("Hello Méntämark —")}`}
+      href={`https://wa.me/${number}?text=${encodeURIComponent("Hello Méntämark, ")}`}
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Chat with us on WhatsApp"

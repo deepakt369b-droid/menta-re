@@ -1,11 +1,6 @@
 import { TeamPortrait } from "@/components/scenes/TeamPortrait";
 import type { TeamProfile } from "@/lib/team";
 
-function PlaceholderNote({ profile }: { profile: TeamProfile }) {
-  if (!profile.portrait?.illustrative) return null;
-  return <p className="mt-4 text-sm text-white/80">Placeholder photo</p>;
-}
-
 function Leader({ profile }: { profile: TeamProfile }) {
   return (
     <article className="grid items-end gap-6 border-t border-white/25 pt-8 phone:-mx-4 phone:block phone:border-0 phone:pt-0 lg:grid-cols-12 lg:gap-12 lg:pt-0">
@@ -37,7 +32,6 @@ function Leader({ profile }: { profile: TeamProfile }) {
             </div>
           )}
         </dl>
-        <PlaceholderNote profile={profile} />
       </div>
     </article>
   );
@@ -59,7 +53,6 @@ function Associate({ profile }: { profile: TeamProfile }) {
         {profile.credentials.length > 0 && (
           <p className="mt-4 text-white/90">{profile.credentials.join(", ")}</p>
         )}
-        <PlaceholderNote profile={profile} />
       </div>
     </article>
   );

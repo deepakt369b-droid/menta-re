@@ -73,14 +73,14 @@ const PRIVACY_SECTIONS: readonly LegalSectionSpec[] = [
     heading: "Analytics & Cookies",
     paragraphs: [
       "Public browsing on mentamark.com does not set advertising or cross-site tracking cookies. Essential HTTP-only session cookies are issued exclusively to authorised CMS administrators who sign in to manage site content.",
-      "Where optional first-party measurement IDs (such as Google Analytics 4 or Google Tag Manager) are explicitly configured by site administrators, measurement scripts load only with validated container or measurement identifiers—never unvalidated third-party code.",
+      "Where optional first-party measurement IDs (such as Google Analytics 4 or Google Tag Manager) are explicitly configured by site administrators, measurement scripts load only with validated container or measurement identifiers, and never with unvalidated third-party code.",
     ],
   },
   {
     id: "storage-security",
     heading: "Data Storage, Security & Third-Party Processors",
     paragraphs: [
-      "Enquiry submissions are persisted in encrypted server-side storage (Cloudflare D1 or secured SQLite infrastructure depending on deployment environment) and protected by strict transport encryption (HTTPS/TLS), security response headers, and role-based access controls.",
+      "We store enquiry submissions in encrypted server-side storage (Cloudflare D1 or secured SQLite infrastructure, depending on the deployment environment) and protect them with strict transport encryption (HTTPS/TLS), security response headers, and role-based access controls.",
       "We never sell, rent, or trade personal data. Limited data may be processed on our behalf by contracted infrastructure, hosting, bot-protection (Cloudflare Turnstile), and transactional email delivery providers solely to deliver and secure the website and respond to your enquiry.",
     ],
   },
@@ -120,7 +120,7 @@ function PrivacyPage() {
     <LegalDocumentLayout
       breadcrumbLabel="Privacy Policy"
       title="Privacy policy"
-      lead="How Méntämark Global Consulting FZC LLC collects, processes, and safeguards personal data in alignment with UAE Federal Decree-Law No. 45 of 2021 (PDPL)."
+      lead="How Méntämark Global Consulting FZC LLC collects, processes and protects personal data in line with UAE Federal Decree-Law No. 45 of 2021 (PDPL)."
       lastUpdated="December 2026"
       navAriaLabel="Privacy policy sections"
       sections={PRIVACY_SECTIONS}

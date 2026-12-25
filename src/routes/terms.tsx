@@ -85,7 +85,7 @@ const TERMS_SECTIONS: readonly LegalSectionSpec[] = [
     id: "limitation-of-liability",
     heading: "Limitation of Liability",
     paragraphs: [
-      'While we take care to keep website materials accurate and current, regulatory frameworks evolve continuously and all website content is provided on an "as is" informational basis without warranties of completeness or fitness for a particular regulatory filing.',
+      'While we take care to keep website materials accurate and current, regulations change often and all website content is provided on an "as is" informational basis without warranties of completeness or fitness for a particular regulatory filing.',
       `To the maximum extent permitted by applicable UAE law, ${company.name} shall not be liable for any direct, indirect, incidental, or consequential loss arising from reliance on general informational content published on this website prior to a signed Engagement Letter.`,
     ],
   },

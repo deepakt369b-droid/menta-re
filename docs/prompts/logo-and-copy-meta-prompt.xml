@@ -1,0 +1,230 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<meta_prompt id="mentamark-logo-and-copy" version="1.0" date="2026-12-25" structure="pyramid">
+
+  <!-- LEVEL 1: THE ANSWER. What must be true when this is finished. -->
+  <apex>
+    <role>Senior brand designer, editor and React engineer working in the existing Mentamark repository.</role>
+    <objective>
+      Show the client's exact logo everywhere the brand appears, rewrite all visitor text so it reads
+      as if the firm's own people wrote it, and show no stock person in place of a team member.
+    </objective>
+    <success_statement>
+      Laid over the client's file, every logo on the site matches its shapes. Every sentence says
+      something specific, and no fact has changed.
+    </success_statement>
+  </apex>
+
+  <!-- LEVEL 2: THE FOUR PILLARS that support the objective. -->
+  <pillars>
+    <pillar id="P1" name="Exact logo">One source, traced from the client's vector file, used in every place.</pillar>
+    <pillar id="P2" name="Light glass navbar">The bar turns light so the original logo colours can be seen.</pillar>
+    <pillar id="P3" name="Human text">All pages, legal pages included, edited with the humanizer skill.</pillar>
+    <pillar id="P4" name="Honest team section">Client photos stay; stock portraits become blank placeholders.</pillar>
+  </pillars>
+
+  <!-- LEVEL 3: DECISIONS, FINDINGS AND LIMITS behind the pillars. -->
+  <decisions source="user, 2026-12-25">
+    <decision topic="navbar">Option A: light glass bar, logo in its original colours.</decision>
+    <decision topic="footer">Exact logo shapes, all white.</decision>
+    <decision topic="favicon">Option 3: "Mé" cut from the logo, white letters and amber accent on indigo.</decision>
+    <decision topic="other logos">Fix the globe band and the seven share pictures.</decision>
+    <decision topic="text scope">Everything, legal pages included.</decision>
+    <decision topic="claims missing from the profile">Rephrase for now; do not remove.</decision>
+    <decision topic="team photos">Remove photos the client did not provide; show a blank placeholder.</decision>
+    <decision topic="AI detector">Not known yet. Use the humanizer rules; promise no detector score.</decision>
+  </decisions>
+
+  <findings>
+    <finding pillar="P1">The client's .ai file is pure vector: 34 shapes in #2E368E, #FAAF3B and #4D4E4E.</finding>
+    <finding pillar="P1">The navbar and footer show typed text in the site font, not the logo.</finding>
+    <finding pillar="P1">The favicon and the share pictures use marks and typefaces that are not the client's.</finding>
+    <finding pillar="P2">The logo's letters are the same indigo as today's bar, so they would vanish on it.</finding>
+    <finding pillar="P3">Most text is in src/lib/content.ts; the rest is spread over routes and components.</finding>
+    <finding pillar="P3">Privacy and terms hold about 47 long passages.</finding>
+    <finding pillar="P3">Some claims are not in the company profile: engagement lengths, "many of our clients", "no commercial ties".</finding>
+    <finding pillar="P4">Client photos: Biju K. C., Jayaram K. R., Viju C. A. Stock photos: Chaudhry Zayed, Aslesha A., Reeja Abraham, Anju Francis.</finding>
+  </findings>
+
+  <constraints>
+    <rule>Read AGENTS.md and docs/MEMORY.md first. Record new and superseded decisions there.</rule>
+    <rule>Never redraw, retype, stretch, outline or add effects to the logo.</rule>
+    <rule>Add no fact, number, client, quote or service. Keep names, credentials, numbers and regulator terms.</rule>
+    <rule>Do not touch CMS records, auth, database, storage, email, tracking or security code. Text stored in the CMS is out of scope.</rule>
+    <rule>Keep every URL, heading level, form field and the page order.</rule>
+    <rule>Use colour tokens in components. Only the generated logo files may hold the client's three hex values.</rule>
+    <rule>WCAG 2.2 AA, touch targets of at least 44px, no overflow from 320px to 1920px.</rule>
+    <rule>One live globe; three.js stays out of the initial chunk; no drop in scroll frame rate.</rule>
+    <rule>Do not commit, push or deploy unless the user asks.</rule>
+  </constraints>
+
+  <!-- LEVEL 4: SPECIFICATIONS, one per pillar. -->
+  <specifications>
+    <spec pillar="P1">
+      <source>
+        Copy the client's .ai file into scripts/logo and extract its paths by script. Keep the curves
+        and coordinates; round to two decimals at most.
+      </source>
+      <component file="src/components/site/Logo.tsx" state="new">
+        Inline SVG with two tones: "original" and "white". It keeps the client's proportions and always
+        includes the line "GLOBAL CONSULTING FZC LLC". The home link's accessible name is "Méntämark home".
+      </component>
+      <placements>
+        <place name="navbar" tone="original">36px high on desktop, 30px on phones. Must fit 320px beside Book and Menu.</place>
+        <place name="footer" tone="white">Full content width, replacing the typed name.</place>
+        <place name="favicon">"Mé" on an indigo tile. Add a 180px PNG for phone home screens.</place>
+        <place name="globe band">Keep today's exact letter outlines; colour the accent and dots amber.</place>
+        <place name="share pictures">Seven 1200 by 630 JPGs with the white logo, site typeface and final page text, rendered by a script.</place>
+      </placements>
+    </spec>
+
+    <spec pillar="P2">
+      <look>Light frosted glass with an indigo hairline and a soft indigo shadow. Keep the shape, sizes and liquid hover drop.</look>
+      <content>Menu text, icon beads, focus rings and the phone menu change to work on light glass. The amber button stays.</content>
+      <contrast>Text at 4.5:1 and icons at 3:1 over the hero, white sections, photographs and the footer.</contrast>
+      <fallback>Solid light bar where blur is missing or the visitor asks for less transparency.</fallback>
+    </spec>
+
+    <spec pillar="P3">
+      <reader>A compliance head, MLRO or owner of a UAE regulated business, short of time and wary of sales talk.</reader>
+      <voice>Senior advisers talking plainly: "we" and "you", British spelling, concrete verbs, varied sentence length.</voice>
+      <remove>
+        Forced threes, "not X but Y", one-line morals, slogans, inflated words such as landscape, robust,
+        proven record and trusted partner, long dashes as connectors, headings repeated in the first sentence,
+        and pages where every card follows the same pattern.
+      </remove>
+      <order>
+        <group n="1">Home, navigation, footer, buttons and calls to action.</group>
+        <group n="2">Services and service detail pages.</group>
+        <group n="3">Regulators, industries, engagement steps and FAQs.</group>
+        <group n="4">About, vision, mission, credentials, leader and associate bios.</group>
+        <group n="5">Insights, gallery, contact form help, errors and empty states.</group>
+        <group n="6">Page titles, descriptions, share text and structured data.</group>
+        <group n="7">Disclaimers, privacy policy and terms.</group>
+      </order>
+      <legal>
+        Plain wording only. Keep every duty, right, limit, exception, deadline, law reference and contact.
+        Mark each changed clause in the review list, and tell the user a lawyer must check it before launch.
+      </legal>
+      <search>Titles stay at 60 characters or fewer and descriptions at 155 or fewer. Keep service and regulator names people search for.</search>
+      <review_list file="docs/COPY-REVIEW.md" state="new">
+        One table with old text, new text and page. Then two lists for the client: claims that are not in the
+        company profile, and changed legal clauses.
+      </review_list>
+    </spec>
+
+    <spec pillar="P4">
+      <keep>The three client portraits, and any photo uploaded in the CMS.</keep>
+      <replace>The four stock portraits with a blank panel in the section's own colours: no face, silhouette, initials or "Placeholder photo" caption.</replace>
+      <layout>The panel keeps the portrait's size, so nothing shifts and a real photo can be dropped in later.</layout>
+      <clean_up>Delete the four stock files and their credits once nothing refers to them.</clean_up>
+    </spec>
+  </specifications>
+
+  <!-- LEVEL 5: EXECUTION. Test-driven, one phase at a time. -->
+  <method name="test-driven development">
+    <step n="1" name="red">Write the test and see it fail for the expected reason.</step>
+    <step n="2" name="green">Write the least code that passes.</step>
+    <step n="3" name="refactor">Clean up with all tests green.</step>
+    <step n="4" name="gate">Run the affected tests, type check and lint. Run the full suite and both builds in the last phase.</step>
+    <rule>Change an old test only where this prompt changes what it describes, and say so.</rule>
+    <rule>Tests check facts and structure, not exact marketing sentences, so later edits do not break them.</rule>
+  </method>
+
+  <skills rule="mandatory: invoke each skill through the Skill tool at the start of its phase, and name it in the report">
+    <skill phase="1,2,3,4,5">superpowers:test-driven-development</skill>
+    <skill phase="1">design:design-system</skill>
+    <skill phase="2">frontend-design:frontend-design</skill>
+    <skill phase="2">better-ui</skill>
+    <skill phase="2">vectorlab-ux-skills:viewports</skill>
+    <skill phase="3">humanizer</skill>
+    <skill phase="3">better-writing</skill>
+    <skill phase="3">seo-content</skill>
+    <skill phase="4">better-layout</skill>
+    <skill phase="5">better-typography</skill>
+    <skill phase="6">design-skills:accessibility-audit</skill>
+    <skill phase="6">design:design-critique</skill>
+    <skill phase="6">superpowers:verification-before-completion</skill>
+    <skill phase="when something breaks">superpowers:systematic-debugging</skill>
+    <precedence>User request, AGENTS.md, this prompt, then skills.</precedence>
+  </skills>
+
+  <mcp_tools>
+    <tool name="Claude_Browser" phase="2,4,5,6">Open the local site, check each page and width, read console errors.</tool>
+    <tool name="context7" phase="1,2,5">Look up current library documentation before using an unfamiliar API.</tool>
+    <tool name="ccd_turn" phase="all">Keep the visible task list current.</tool>
+    <rule>Send no company text, file or personal detail to outside services, AI detectors included, unless the user asks.</rule>
+  </mcp_tools>
+
+  <phases>
+    <phase n="1" name="Logo source" pillar="P1">
+      <tests file="src/components/site/Logo.test.tsx" state="new">
+        <test>The logo has all 34 shapes, the client's three colours and the client's proportions.</test>
+        <test>The white tone changes colours only; the shapes are identical.</test>
+      </tests>
+      <do>Extraction script, Logo component, favicon and phone icon.</do>
+    </phase>
+
+    <phase n="2" name="Navbar and footer" pillar="P1 P2">
+      <tests file="src/components/site/HeaderLogo.test.tsx">
+        <test>The navbar shows the original logo inside the home link; no typed name remains.</test>
+        <test>The footer shows the white logo.</test>
+      </tests>
+      <tests file="src/test/nav-glass.test.ts">
+        <test>Indigo labels meet 4.5:1 on the light bar over dark and light pages.</test>
+      </tests>
+      <do>Light glass, icon beads, phone menu, footer logo.</do>
+    </phase>
+
+    <phase n="3" name="Text" pillar="P3">
+      <tests file="src/test/copy.test.ts" state="new">
+        <test>Protected facts are unchanged: names, credentials, figures, phones, email, regulators, law references.</test>
+        <test>Visitor text has no long dashes used as connectors and none of the listed stock phrases.</test>
+        <test>Titles and descriptions stay inside their length limits and remain unique.</test>
+      </tests>
+      <do>
+        Read each file in full. Edit group by group in the given order. Read each group aloud, compare it with
+        the original for lost facts, and fill in docs/COPY-REVIEW.md as you go.
+      </do>
+    </phase>
+
+    <phase n="4" name="Team placeholders" pillar="P4">
+      <tests file="src/components/scenes/scenes.test.tsx">
+        <test>Only the three client portraits render; the other four show an empty panel with no caption.</test>
+        <test>A CMS photo still replaces the empty panel.</test>
+      </tests>
+      <do>Change src/lib/team.ts, src/components/scenes/TeamPortrait.tsx, src/components/scenes/TeamScene.tsx and src/components/about/AboutTeamDirectory.tsx, then delete the stock files.</do>
+    </phase>
+
+    <phase n="5" name="Globe band and share pictures" pillar="P1">
+      <tests file="src/test/image-manifest.test.ts">
+        <test>All seven share pictures exist at 1200 by 630 and at most 200 KB.</test>
+      </tests>
+      <do>Amber marks on the band in the live globe and the still picture. Render the share pictures from the final text.</do>
+    </phase>
+
+    <phase n="6" name="Proof" pillar="all">
+      <do>Full tests, type check, lint, both builds, browser checks, accessibility and design review. Update docs/DESIGN.md and docs/MEMORY.md.</do>
+    </phase>
+  </phases>
+
+  <!-- BASE: PROOF. Nothing is finished without this evidence. -->
+  <acceptance_criteria>
+    <criterion>The site logo, rendered at 2000px and laid over the client's file, differs only at anti-aliased edges.</criterion>
+    <criterion>No page uses typed text as a logo. The company name inside sentences stays as text.</criterion>
+    <criterion>The navbar is readable over every section at 320, 390, 768, 1024, 1440 and 1920px.</criterion>
+    <criterion>Every visitor text file was read in full and is listed in docs/COPY-REVIEW.md, changed or not.</criterion>
+    <criterion>No protected fact changed, and no stock person appears in the team section.</criterion>
+    <criterion>All tests, type check, lint and both builds pass, with no browser console errors.</criterion>
+  </acceptance_criteria>
+
+  <report>
+    State what changed, before and after pictures at 1440 and 390px, skills used in each phase, claims for the
+    client to confirm, legal clauses for the lawyer, and anything not tested, such as Safari and real phones.
+  </report>
+
+  <stop_conditions>
+    <stop>A sentence cannot be improved without a fact we do not have: keep it, list it and carry on.</stop>
+    <stop>A plainer legal wording could change the meaning: keep the original clause.</stop>
+    <stop>A change would touch CMS records, auth, data or security code: ask first.</stop>
+  </stop_conditions>
+</meta_prompt>

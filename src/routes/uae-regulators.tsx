@@ -28,7 +28,7 @@ export const Route = createFileRoute("/uae-regulators")({
   head: () => ({
     meta: pageMeta("UAE Regulators & AML/CFT Supervisors | Méntämark", DESCRIPTION, {
       image: `${SITE_URL}/images/og/og-regulators.jpg`,
-      imageAlt: "UAE Regulatory Landscape — CBUAE, CMA, DFSA, FSRA, VARA, MOE, MOJ, FIU & EOCN",
+      imageAlt: "UAE Regulatory Landscape: CBUAE, CMA, DFSA, FSRA, VARA, MOE, MOJ, FIU & EOCN",
     }),
     links: [{ rel: "canonical", href: `${SITE_URL}/uae-regulators` }],
     scripts: [

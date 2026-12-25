@@ -15,8 +15,8 @@ import { ServicesScene } from "@/components/scenes/ServicesScene";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: pageMeta(
-      "Méntämark Global Consulting — Compliance, Risk, Audit & Training Advisory in the UAE",
-      "Compliance advisory, risk assessment, training, internal audit and regulatory validation for UAE financial institutions and DNFBPs, led by a former Central Bank examiner.",
+      "AML & Compliance Advisory in the UAE | Méntämark",
+      "Compliance advice, risk, training, internal audit and validation for UAE financial institutions and DNFBPs, led by a former Central Bank examiner.",
       {
         image: `${SITE_URL}/images/og/og-home.jpg`,
         imageAlt: "Méntämark Global Consulting",

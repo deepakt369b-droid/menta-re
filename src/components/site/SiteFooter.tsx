@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { company } from "@/lib/content";
+import { Logo } from "./Logo";
 
 const COMPANY_LINKS = [
   { label: "Home", to: "/" },
@@ -165,12 +166,7 @@ export function SiteFooter({ settings }: { settings?: FooterSocialSettings } = {
           </div>
         </div>
 
-        <p
-          className="footer-wordmark mt-s5 select-none text-center text-[clamp(2.75rem,13vw,12rem)] lg:mt-s6"
-          aria-hidden
-        >
-          Méntämark
-        </p>
+        <Logo tone="white" className="footer-logo mt-s5 h-auto w-full text-background lg:mt-s6" />
       </div>
 
       {/* Slim hairline-bordered bottom legal bar — includes mobile clearance above fixed bottom FABs */}

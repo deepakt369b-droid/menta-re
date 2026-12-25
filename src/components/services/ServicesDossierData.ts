@@ -1,9 +1,4 @@
-export type EntitySector =
-  | "Banks"
-  | "Exchange houses"
-  | "Fintechs"
-  | "DNFBPs"
-  | "VASPs";
+export type EntitySector = "Banks" | "Exchange houses" | "Fintechs" | "DNFBPs" | "VASPs";
 
 export type ServiceIconKey =
   | "Shield"
@@ -46,7 +41,7 @@ export const SERVICES_DOSSIERS: ServiceDossier[] = [
     title: "AML/CFT/CPF Compliance Advisory",
     categoryTag: "Framework & Governance",
     summary:
-      "Tailored AML/CFT/CPF policies, governance charters, and senior regulatory guidance built around UAE federal decrees and supervisory rulebooks.",
+      "AML/CFT/CPF policies, governance charters and senior regulatory guidance built around UAE federal decrees and supervisory rulebooks.",
     sectors: ["Banks", "Exchange houses", "Fintechs", "DNFBPs", "VASPs"],
     deliverables: [
       "Board-ready AML/CFT/CPF policy & procedures manual",
@@ -54,10 +49,10 @@ export const SERVICES_DOSSIERS: ServiceDossier[] = [
       "Sanctions & proliferation financing (PF) escalation protocols",
       "Ongoing MLRO & senior management regulatory advisory",
     ],
-    duration: "3 – 6 weeks",
+    duration: "3 to 6 weeks, confirmed at scoping",
     supervisors: "CBUAE · DFSA · FSRA · VARA · CMA · MOE",
     approachDetails:
-      "We begin by mapping your licensing permissions, product flows, and customer risk exposure against current UAE supervisory expectations. Rather than generic templates, we author operational manuals and governance routines that your compliance and front-line teams can execute immediately.",
+      "We start by mapping your licence permissions, product flows and customer risk against what UAE supervisors currently expect. We then write operating manuals and governance routines your compliance and front-line teams can use straight away.",
     iconKey: "Shield",
   },
   {
@@ -67,7 +62,7 @@ export const SERVICES_DOSSIERS: ServiceDossier[] = [
     title: "Outsourced Compliance",
     categoryTag: "Managed MLRO & Operations",
     summary:
-      "Dedicated senior compliance execution—from day-to-day alert disposition and goAML reporting to regulatory liaison and board reporting.",
+      "Senior compliance staff for day-to-day alert handling, goAML reporting, regulator contact and Board reporting.",
     sectors: ["Fintechs", "Exchange houses", "DNFBPs", "VASPs"],
     deliverables: [
       "Managed day-to-day AML/CFT compliance operations",
@@ -78,7 +73,7 @@ export const SERVICES_DOSSIERS: ServiceDossier[] = [
     duration: "Ongoing retainer",
     supervisors: "CBUAE · DFSA · FSRA · VARA · MOE",
     approachDetails:
-      "Our senior practitioners integrate directly with your leadership and operations teams, providing continuity without the overhead of building a full in-house department from scratch. Every decision, escalation, and filing is documented to examiner standards.",
+      "Our senior practitioners work alongside your leadership and operations teams, so you get continuity without building an in-house department from scratch. We document each decision, escalation and filing to examiner standard.",
     iconKey: "Briefcase",
   },
   {
@@ -88,7 +83,7 @@ export const SERVICES_DOSSIERS: ServiceDossier[] = [
     title: "Risk Assessment & Advisory",
     categoryTag: "EWRA, PF & Sanctions",
     summary:
-      "Forensic Enterprise-Wide Risk Assessments (EWRA), proliferation financing, and sanctions risk methodologies calibrated to your business model.",
+      "Enterprise-Wide Risk Assessments (EWRA) and methodologies for proliferation financing and sanctions risk, set to your business model.",
     sectors: ["Banks", "Exchange houses", "Fintechs", "DNFBPs", "VASPs"],
     deliverables: [
       "Enterprise-Wide Risk Assessment (EWRA) methodology & report",
@@ -96,10 +91,10 @@ export const SERVICES_DOSSIERS: ServiceDossier[] = [
       "Proliferation financing (PF) & targeted financial sanctions review",
       "Residual risk heatmaps & board-approved mitigation roadmap",
     ],
-    duration: "3 – 5 weeks",
+    duration: "3 to 5 weeks, confirmed at scoping",
     supervisors: "CBUAE · DFSA · FSRA · VARA · CMA · MOE",
     approachDetails:
-      "We combine quantitative transaction and customer data with qualitative control testing to produce an EWRA that withstands supervisory scrutiny. Residual risk ratings are tied directly to actionable control enhancements.",
+      "We use your transaction and customer data alongside control testing to build an EWRA you can defend to your supervisor. Each residual risk rating links to a specific control improvement.",
     iconKey: "ScaleBalance",
   },
   {
@@ -109,7 +104,7 @@ export const SERVICES_DOSSIERS: ServiceDossier[] = [
     title: "Mandatory Training",
     categoryTag: "Board, MLRO & Staff",
     summary:
-      "Role-specific, UAE-contextualised AML/CFT/CPF training programmes for Boards, MLROs, and front-line staff with full audit-trail evidence.",
+      "AML/CFT/CPF training for Boards, MLROs and front-line staff, set to each role and to UAE rules, with records for audit.",
     sectors: ["Banks", "Exchange houses", "Fintechs", "DNFBPs", "VASPs"],
     deliverables: [
       "Board & senior management governance briefings",
@@ -117,10 +112,10 @@ export const SERVICES_DOSSIERS: ServiceDossier[] = [
       "UAE typologies, red-flag case studies & goAML scenarios",
       "Attendance logs, competency assessments & completion certificates",
     ],
-    duration: "1 – 2 weeks",
+    duration: "1 to 2 weeks, confirmed at scoping",
     supervisors: "CBUAE · DFSA · FSRA · VARA · CMA · MOE",
     approachDetails:
-      "Every training session is tailored to your sector's actual typologies and recent UAE supervisory thematic findings—ensuring staff understand both regulatory obligations and practical red-flag escalation.",
+      "We base each session on your sector's typologies and recent UAE supervisory findings, so staff understand their obligations and know how to escalate a red flag.",
     iconKey: "Blackboard",
   },
   {
@@ -130,7 +125,7 @@ export const SERVICES_DOSSIERS: ServiceDossier[] = [
     title: "Internal Audit",
     categoryTag: "Third Line of Defence",
     summary:
-      "Independent, risk-based internal audit assurance over your AML/CFT, governance, and financial crime control environment.",
+      "Independent, risk-based internal audit of your AML/CFT, governance and financial crime controls.",
     sectors: ["Banks", "Exchange houses", "Fintechs", "DNFBPs"],
     deliverables: [
       "Annual risk-based AML/CFT internal audit plan",
@@ -138,10 +133,10 @@ export const SERVICES_DOSSIERS: ServiceDossier[] = [
       "Audit Committee report with rated findings & root-cause analysis",
       "Management action-plan tracking & closure verification",
     ],
-    duration: "4 – 6 weeks",
+    duration: "4 to 6 weeks, confirmed at scoping",
     supervisors: "CBUAE · DFSA · FSRA · CMA · MOE",
     approachDetails:
-      "Led by former Central Bank examiners and certified audit practitioners, our third-line reviews test both policy design and real-world operating effectiveness across onboarding, screening, monitoring, and governance.",
+      "A former Central Bank examiner and certified audit practitioners lead these reviews. We test whether your policies are well designed and whether they work in practice across onboarding, screening, monitoring and governance.",
     iconKey: "Eye",
   },
   {
@@ -151,7 +146,7 @@ export const SERVICES_DOSSIERS: ServiceDossier[] = [
     title: "AML AUP & Independent Audits",
     categoryTag: "Independent Assurance",
     summary:
-      "Independent Agreed-Upon Procedures (AUP) engagements delivering factual, regulator-ready testing across statutory AML/CFT requirements.",
+      "Independent Agreed-Upon Procedures (AUP) engagements that report factual test results against statutory AML/CFT requirements.",
     sectors: ["Exchange houses", "Fintechs", "DNFBPs", "VASPs"],
     deliverables: [
       "Scoped Agreed-Upon Procedures (AUP) testing programme",
@@ -159,10 +154,10 @@ export const SERVICES_DOSSIERS: ServiceDossier[] = [
       "Factual findings report aligned to supervisory templates",
       "Executive remediation briefing for MLRO & Board",
     ],
-    duration: "2 – 4 weeks",
+    duration: "2 to 4 weeks, confirmed at scoping",
     supervisors: "CBUAE · VARA · MOE · DFSA · FSRA",
     approachDetails:
-      "We execute structured, evidence-backed AUP testing against clearly defined regulatory criteria, giving your Board and supervisor an objective, defensible view of control performance.",
+      "We run AUP testing against agreed regulatory criteria and back each result with evidence, so your Board and supervisor get an objective view of how your controls perform.",
     iconKey: "DocumentCheckmark",
   },
   {
@@ -172,18 +167,18 @@ export const SERVICES_DOSSIERS: ServiceDossier[] = [
     title: "Gap Assessments & Remediation",
     categoryTag: "Inspection Recovery",
     summary:
-      "Rapid diagnostic gap assessments and structured remediation execution against supervisory inspection findings and statutory mandates.",
+      "Gap assessments and remediation work that answer inspection findings and statutory requirements.",
     sectors: ["Banks", "Exchange houses", "Fintechs", "DNFBPs", "VASPs"],
     deliverables: [
-      "Forensic gap matrix mapped to UAE regulatory requirements",
+      "Detailed gap matrix mapped to UAE regulatory requirements",
       "Prioritised remediation action plan with owners & milestones",
       "Policy, file & screening backlog remediation support",
       "Pre-inspection mock interviews & evidence pack assembly",
     ],
-    duration: "3 – 8 weeks",
+    duration: "3 to 8 weeks, confirmed at scoping",
     supervisors: "CBUAE · DFSA · FSRA · VARA · CMA · MOE",
     approachDetails:
-      "Whether preparing for a scheduled examination or closing post-inspection findings under tight deadlines, we structure clear workstreams, resolve root causes, and assemble regulator-ready closure evidence.",
+      "If you are preparing for an examination or closing findings on a tight deadline, we set out clear workstreams, fix root causes and assemble the closure evidence your regulator will ask for.",
     iconKey: "Wrench",
   },
   {
@@ -201,10 +196,10 @@ export const SERVICES_DOSSIERS: ServiceDossier[] = [
       "Customer risk-rating model logic & data-lineage validation",
       "Independent validation report with tuning recommendations",
     ],
-    duration: "3 – 5 weeks",
+    duration: "3 to 5 weeks, confirmed at scoping",
     supervisors: "CBUAE · DFSA · FSRA · VARA · CMA",
     approachDetails:
-      "We test your financial crime systems end-to-end—verifying data completeness, rule logic, alert generation, and list-update latency so your technology controls perform as intended under regulatory review.",
+      "We test your financial crime systems from end to end: data completeness, rule logic, alert generation and how quickly list updates take effect. You find out whether your controls behave as intended before a regulator does.",
     iconKey: "CheckmarkBadge",
   },
 ];

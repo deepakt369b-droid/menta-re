@@ -25,7 +25,7 @@ export const Route = createFileRoute("/services/")({
       "Explore eight UAE compliance services for financial institutions and DNFBPs: AML/CFT, risk, training, audit and validation. Request a scope.",
       {
         image: `${SITE_URL}/images/og/og-services.jpg`,
-        imageAlt: "UAE Compliance Services — Méntämark Global Consulting",
+        imageAlt: "UAE Compliance Services, Méntämark Global Consulting",
       },
     ),
     links: [{ rel: "canonical", href: `${SITE_URL}/services` }],
@@ -68,7 +68,7 @@ function ServicesPage() {
 
   return (
     <div ref={ref} className="overflow-x-clip">
-      <PageHero crumb="Services" title="Eight disciplines, one accountable team">
+      <PageHero crumb="Services" title="Eight services, handled by one team">
         Advisory, risk, audit and training for UAE financial institutions and DNFBPs.
       </PageHero>
       <ServiceCinemaStage
@@ -78,8 +78,8 @@ function ServicesPage() {
         onRequestProposal={setModalService}
       />
       <PageCta title="Need more than one service?">
-        Combine advisory, training, internal audit or validation into one senior-led programme
-        scoped to your UAE supervisor.
+        We can combine advisory, training, internal audit and validation into one programme, led by
+        senior staff and scoped to your UAE supervisor.
       </PageCta>
       <ScopeProposalModal service={modalService} onClose={() => setModalService(null)} />
     </div>

@@ -51,8 +51,8 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
           This page didn't load
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          The page could not be displayed. Refresh to try again, or go back to the home page. If it
-          keeps failing, email info@mentamark.com.
+          Refresh to try again, or go back to the home page. If it keeps failing, email
+          info@mentamark.com.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
@@ -112,6 +112,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       meta,
       links: [
         { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
+        { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
         {
           rel: "preload",
           as: "font",

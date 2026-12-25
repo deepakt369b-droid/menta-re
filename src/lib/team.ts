@@ -5,7 +5,6 @@ export type ImageSlot = {
   alt: string;
   width: number;
   height: number;
-  illustrative?: boolean;
 };
 
 export type TeamProfile = {
@@ -43,24 +42,12 @@ export type CmsTeamInput = {
 
 const LEADERSHIP_ORDER = ["Biju K. C.", "Jayaram K. R.", "Viju C. A.", "Chaudhry Zayed"];
 
+/** Photographs the client supplied. Anyone not listed shows a blank panel. */
 const DEFAULT_PORTRAITS: Record<string, string> = {
   "Biju K. C.": "/images/team/biju-k-c.webp",
   "Jayaram K. R.": "/images/team/jayaram-k-r.webp",
   "Viju C. A.": "/images/team/viju-c-a.webp",
-  // Stock placeholders (Unsplash licence); replace with real photos via /admin/team or by overwriting the files.
-  "Chaudhry Zayed": "/images/team/chaudhry-zayed.webp",
-  "Aslesha A.": "/images/team/aslesha-a.webp",
-  "Reeja Abraham": "/images/team/reeja-abraham.webp",
-  "Anju Francis": "/images/team/anju-francis.webp",
 };
-
-/** People whose portrait is a stock placeholder until a real photo is supplied. */
-const PLACEHOLDER_PORTRAITS = new Set([
-  "Chaudhry Zayed",
-  "Aslesha A.",
-  "Reeja Abraham",
-  "Anju Francis",
-]);
 
 /** Transparent cutouts are 640x800 (aspect 0.8). */
 const PORTRAIT_SIZE = { width: 640, height: 800 } as const;
@@ -69,7 +56,6 @@ const canonicalPortrait = (name: string, src: string): ImageSlot => ({
   src,
   alt: name,
   ...PORTRAIT_SIZE,
-  illustrative: PLACEHOLDER_PORTRAITS.has(name),
 });
 
 /** Short back-of-card summaries, condensed from the bios in content.ts (no new claims). */
@@ -144,7 +130,6 @@ export function getCanonicalTeamProfiles(): TeamProfile[] {
     };
   });
 
-  // Associates use stock placeholder cutouts until real portraits are uploaded.
   const associateProfiles: TeamProfile[] = associates.map((a, idx) => {
     const meta = ASSOCIATE_META[a.name] ?? { credentials: [], focusAreas: [] };
     return {
@@ -242,13 +227,4 @@ export function mergeCmsTeamProfiles(cmsRows: readonly CmsTeamInput[]): TeamProf
     });
 
   return [...mergedCanonical, ...additionalCms].sort((a, b) => a.sortOrder - b.sortOrder);
-}
-
-export function initialsOf(name: string): string {
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .map((part) => part[0]?.toUpperCase() ?? "")
-    .slice(0, 2)
-    .join("");
 }

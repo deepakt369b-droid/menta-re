@@ -66,9 +66,6 @@ export function TeamScene({ profiles }: { profiles: readonly TeamProfile[] }) {
                 <p className="mt-4 leading-relaxed text-white/90 phone:mt-3 phone:leading-normal scene:text-lg">
                   {profile.shortSummary ?? profile.bio}
                 </p>
-                {profile.portrait?.illustrative && (
-                  <p className="mt-4 text-sm text-white/80 phone:mt-2">Placeholder photo</p>
-                )}
               </div>
             </li>
           ))}

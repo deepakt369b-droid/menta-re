@@ -21,11 +21,11 @@ export const company = {
   closing: "When scrutiny comes, be ready. Let's build compliance that stands up to scrutiny.",
   reach: "United Arab Emirates (Mainland, Commercial Free Zones, DIFC & ADGM), GCC and beyond",
   disclaimer:
-    "MentaMark Global Consulting is an independent advisory and assurance firm. We do not provide legal opinions, regulatory approvals, regulatory representations, or any service intended to circumvent applicable laws, regulations, supervisory expectations or enforcement actions. Our role is to assist organisations in strengthening governance, compliance, risk management and control frameworks in accordance with applicable regulatory requirements and international standards.",
+    "Méntämark Global Consulting is an independent advisory and assurance firm. We do not provide legal opinions, regulatory approvals, regulatory representations, or any service intended to circumvent applicable laws, regulations, supervisory expectations or enforcement actions. Our role is to assist organisations in strengthening governance, compliance, risk management and control frameworks in accordance with applicable regulatory requirements and international standards.",
   outsourcingDisclaimer:
     "Availability of outsourced compliance, MLRO support and compliance management services is subject to applicable regulatory requirements, outsourcing frameworks and supervisory restrictions governing the relevant sector.",
   intro:
-    "Méntämark Global Consulting is a practical compliance and risk advisory firm. We help Financial Institutions (FIs) and Designated Non-Financial Businesses and Professions (DNFBPs) navigate the UAE's complex and fast-evolving regulatory landscape.",
+    "Méntämark Global Consulting is a practical compliance and risk advisory firm. We help Financial Institutions (FIs) and Designated Non-Financial Businesses and Professions (DNFBPs) meet the UAE's compliance rules, which are complex and change often.",
   tagline:
     "Helping UAE Businesses Stay Compliant, Inspection-Ready and Protected from Regulatory Risk",
   /** Home hero: the profile headline and one support line. */
@@ -34,8 +34,8 @@ export const company = {
   heroSupport: "Regulatory compliance advisory for UAE financial institutions and DNFBPs.",
   /** "Who we are" paragraphs, verbatim from the Company Profile. */
   about: [
-    "Méntämark Global Consulting is a practical compliance and risk advisory firm. We help Financial Institutions (FIs) and Designated Non-Financial Businesses and Professions (DNFBPs) navigate the UAE's complex and fast-evolving regulatory landscape.",
-    "Our team includes a former Central Bank examiner and senior practitioners from banking, exchange houses, fintech and audit. We combine supervisory insight with hands-on industry experience to turn regulatory obligations into practical, sustainable compliance programmes — whether you need expert advice, an independent review or a fully outsourced compliance function.",
+    "Méntämark Global Consulting is a practical compliance and risk advisory firm. We help Financial Institutions (FIs) and Designated Non-Financial Businesses and Professions (DNFBPs) meet the UAE's compliance rules, which are complex and change often.",
+    "Our team includes a former Central Bank examiner and senior practitioners from banking, exchange houses, fintech and audit. We know what supervisors look for and how firms work day to day, so we can turn regulatory obligations into a compliance programme your staff can keep running. You can ask us for advice, an independent review or a fully outsourced compliance function.",
   ],
   plainIntro:
     "Practical compliance advisory for financial institutions and designated non-financial businesses across mainland UAE, commercial free zones, DIFC and ADGM.",
@@ -51,9 +51,9 @@ export const company = {
     },
   ],
   vision:
-    "To be the UAE's trusted partner for compliance and sustainable growth — turning regulatory complexity into risk-based clarity, recognised for integrity, insight and results.",
+    "To be the UAE's trusted partner for compliance and sustainable growth. We want to make complex regulation clear and risk-based, and to be known for integrity, insight and results.",
   mission:
-    "To help regulated organisations build proportionate, risk-based compliance frameworks that meet supervisory expectations, protect financial system integrity, combat financial crime and support sustainable growth.",
+    "To help regulated organisations build compliance frameworks that are proportionate to their risk, meet supervisory expectations, protect the integrity of the financial system, combat financial crime and support sustainable growth.",
   values: ["Integrity", "Independence", "Expertise", "Practicality", "Confidentiality"],
   /** Social profiles — PLACEHOLDER "#" links until the client supplies real
       URLs; rendered as visible buttons in the footer by explicit request. */
@@ -70,6 +70,8 @@ export type Service = {
   slug: string;
   title: string;
   summary: string;
+  /** Search-result description, 155 characters or fewer. */
+  metaDescription: string;
   /** Plain-language description for expanded view */
   plainSummary: string;
   /** Who benefits most from this service (sector names) */
@@ -89,6 +91,8 @@ export const services: Service[] = [
     no: "01",
     slug: "aml-cft-cpf-compliance-advisory",
     title: "AML/CFT/CPF Compliance Advisory",
+    metaDescription:
+      "AML/CFT/CPF policies, risk ratings, transaction monitoring, goAML reporting and MLRO support for UAE financial institutions and DNFBPs.",
     summary: "Frameworks, policies and expert guidance.",
     plainSummary:
       "We build your AML and sanctions framework: policies, customer risk ratings, transaction monitoring, goAML reporting and support for your MLRO. Inspectors usually start with these documents, so we write them to be ready when the notice arrives.",
@@ -100,7 +104,7 @@ export const services: Service[] = [
       "Insurance companies",
     ],
     outcome:
-      "A complete, regulator-ready compliance programme tailored to your business model and risk profile.",
+      "A compliance programme written for your business model and risk profile, ready for your regulator to read.",
     relatedServices: [
       "outsourced-compliance-function",
       "gap-assessments-remediation",
@@ -120,12 +124,14 @@ export const services: Service[] = [
     no: "02",
     slug: "outsourced-compliance-function",
     title: "Outsourced Compliance",
+    metaDescription:
+      "Outsourced compliance in the UAE: onboarding reviews, screening alerts, suspicious transaction reports, Board reporting and regulator contact.",
     summary: "We run day-to-day compliance for you.",
     plainSummary:
       "We run your day-to-day compliance work: onboarding reviews, screening alerts, suspicious transaction reports, Board reporting and contact with your regulator. You get a senior compliance team without hiring one.",
     whoItsFor: ["Fintechs", "Exchange houses", "Corporate service providers", "DNFBPs"],
     outcome:
-      "Continuous compliance coverage with real-time monitoring and escalation to your board or senior management.",
+      "Day-to-day compliance cover, with issues escalated to your Board or senior management.",
     relatedServices: ["aml-cft-cpf-compliance-advisory", "mandatory-training"],
     regulators: ["CBUAE", "DFSA", "FSRA", "VARA", "MoE"],
     items: [
@@ -141,6 +147,8 @@ export const services: Service[] = [
     no: "03",
     slug: "risk-assessment-advisory",
     title: "Risk Assessment & Advisory",
+    metaDescription:
+      "Money laundering, terrorist and proliferation financing risk assessment for UAE firms, from inherent risk through controls to residual risk.",
     summary: "Enterprise-wide, PF and sanctions risk.",
     plainSummary:
       "We map your exposure to money laundering, terrorist financing and proliferation financing in three steps: inherent risk, the controls you have in place, and the residual risk that remains. Your team can use the assessment for day-to-day decisions and show it to inspectors.",
@@ -167,12 +175,14 @@ export const services: Service[] = [
     no: "04",
     slug: "mandatory-training",
     title: "Mandatory Training",
+    metaDescription:
+      "AML/CFT training for UAE Boards, MLROs and front-line staff, using your sector's typologies, with attendance records and certificates.",
     summary: "Tailored, evidenced AML/CFT training.",
     plainSummary:
       "Front-line staff need to know what suspicious activity looks like in your business. Our training uses your sector's typologies, UAE law and real cases, and runs in a classroom, online or both, for everyone from Board members to new joiners.",
     whoItsFor: ["Banks", "Exchange houses", "Fintechs", "Real estate brokers", "Lawyers"],
     outcome:
-      "Every employee meets their training obligations with documented attendance, assessments and certificates.",
+      "Attendance records, assessments and certificates that show your staff have met their training obligations.",
     relatedServices: ["outsourced-compliance-function", "aml-cft-cpf-compliance-advisory"],
     regulators: ["CBUAE", "MoE", "MoJ", "DFSA"],
     items: [
@@ -187,12 +197,14 @@ export const services: Service[] = [
     no: "05",
     slug: "internal-audit",
     title: "Internal Audit",
+    metaDescription:
+      "Risk-based internal audit for UAE financial firms: audit plans, control testing and Board reporting with root causes and action plans.",
     summary: "Risk-based assurance over controls.",
     plainSummary:
       "We plan risk-based audits, test your controls and report findings to the Board with root causes and action plans your team can deliver.",
     whoItsFor: ["Banks", "Finance companies", "Exchange houses", "Insurance companies"],
     outcome:
-      "A credible internal audit programme that strengthens controls and satisfies supervisory expectations.",
+      "An internal audit programme your Board can rely on, built around what your supervisor expects.",
     relatedServices: ["aml-aup-audits", "gap-assessments-remediation"],
     regulators: ["CBUAE", "CMA", "DFSA"],
     items: [
@@ -207,12 +219,13 @@ export const services: Service[] = [
     no: "06",
     slug: "aml-aup-audits",
     title: "AML AUP & Independent Audits",
+    metaDescription:
+      "Independent AML audits and Agreed-Upon Procedures reviews when a UAE supervisor asks: scoping, evidence collection and the final report.",
     summary: "Independent agreed-upon procedures.",
     plainSummary:
       "When a supervisor asks for an independent AML audit or an Agreed-Upon Procedures review, we handle scoping, evidence collection and the final report.",
     whoItsFor: ["Banks", "Exchange houses", "Fintechs", "DNFBPs"],
-    outcome:
-      "An independent audit or AUP report you can submit with confidence on the first attempt.",
+    outcome: "An independent audit or AUP report ready to send to your supervisor.",
     relatedServices: ["internal-audit", "regulatory-validations", "gap-assessments-remediation"],
     regulators: ["CBUAE", "MoE", "DFSA", "FSRA"],
     items: [
@@ -227,12 +240,14 @@ export const services: Service[] = [
     no: "07",
     slug: "gap-assessments-remediation",
     title: "Gap Assessments & Remediation",
+    metaDescription:
+      "Remediation after a UAE inspection: baseline review, gap analysis, action plan, implementation and evidence to close each finding.",
     summary: "Action plans against inspection findings.",
     plainSummary:
       "After an inspection we take on the whole remediation cycle: a baseline review, a gap list against the supervisor's expectations, a remediation plan, the changes themselves and the evidence you need to close each finding.",
     whoItsFor: ["Banks", "Fintechs", "Exchange houses", "Real estate brokers", "Lawyers"],
     outcome:
-      "A structured remediation programme that addresses every finding and demonstrates credible closure to your supervisor.",
+      "A remediation programme that takes each finding to closure, with evidence for your supervisor.",
     relatedServices: [
       "aml-cft-cpf-compliance-advisory",
       "aml-aup-audits",
@@ -258,6 +273,8 @@ export const services: Service[] = [
     no: "08",
     slug: "regulatory-validations",
     title: "Regulatory Validations",
+    metaDescription:
+      "Independent testing of transaction monitoring, sanctions screening, risk-rating models and data integrity for UAE regulated firms.",
     summary: "Independent testing of systems & models.",
     plainSummary:
       "We independently test your transaction monitoring, sanctions screening, risk-rating models, data integrity and look-back reviews, so you can show regulators that your controls work as documented.",
@@ -364,12 +381,12 @@ export const regulatoryPage = {
   description:
     "See which UAE authority supervises your business: CBUAE, CMA, DFSA, FSRA, VARA and DNFBP regulators, plus FIU and EOCN duties. Talk to us.",
   lead: "See which authority supervises your business, and which federal obligations apply on top of it.",
-  bridge:
-    "Knowing which requirements apply is one thing. Understanding how to implement them effectively is another.",
+  bridge: "Once you know which requirements apply, we help you put them into practice.",
   serveIntro:
     "We advise financial institutions and DNFBPs, and shape the work around what each sector's supervisor will test.",
   coverage: ["UAE Mainland", "Commercial Free Zones", "DIFC", "ADGM", "GCC & Beyond"],
-  coverageLine: "Different businesses. Different risks. The same need for effective compliance.",
+  coverageLine:
+    "Businesses and risks differ, but every regulated firm needs compliance that works.",
   serve: [
     {
       id: "fi",
@@ -562,15 +579,15 @@ export type FAQItem = {
 export const faqs: FAQItem[] = [
   {
     q: "What does Méntämark do?",
-    a: "We are a practical regulatory compliance and risk advisory firm helping Financial Institutions and Designated Non-Financial Businesses stay compliant, inspection-ready and protected from regulatory risk across UAE mainland, commercial free zones, DIFC and ADGM. Our senior team includes a former Central Bank examiner.",
+    a: "We are a regulatory compliance and risk advisory firm in the UAE. We help Financial Institutions and Designated Non-Financial Businesses and Professions stay compliant, inspection-ready and protected from regulatory risk, on the mainland, in commercial free zones, DIFC and ADGM. Our senior team includes a former Central Bank examiner.",
   },
   {
     q: "Which regulators do you support?",
-    a: "We cover all major UAE regulatory bodies including CBUAE, FIU, EOCN, CMA, DFSA, FSRA, VARA, the Ministry of Economy and the Ministry of Justice. We also cover obligations that apply to everyone, such as targeted financial sanctions, CPF and FATF standards.",
+    a: "We work with the rules of the main UAE authorities, including CBUAE, FIU, EOCN, CMA, DFSA, FSRA, VARA, the Ministry of Economy and the Ministry of Justice. We also cover obligations that apply to every regulated firm, such as targeted financial sanctions, CPF and FATF standards.",
   },
   {
     q: "What is an outsourced compliance function?",
-    a: "It means delegating your day-to-day compliance management to our team while you focus on running your business. We handle onboarding reviews, customer screening, alert investigations, suspicious transaction reporting via goAML, Board and MLRO reporting, regulatory correspondence and inspection preparation. A senior practitioner oversees the work.",
+    a: "You hand your day-to-day compliance work to our team while you run the business. We handle onboarding reviews, customer screening, alert investigations, suspicious transaction reporting via goAML, Board and MLRO reporting, regulatory correspondence and inspection preparation. A senior practitioner oversees the work.",
   },
   {
     q: "How does the engagement work?",
@@ -582,11 +599,11 @@ export const faqs: FAQItem[] = [
   },
   {
     q: "Do you work with entities in DIFC and ADGM?",
-    a: "Yes. We support firms operating in both the Dubai International Financial Centre and Abu Dhabi Global Market, navigating the DFSA and FSRA rulebooks alongside mainland UAE regulations. Many of our clients operate across multiple jurisdictions and need advisory that spans free zone and onshore frameworks.",
+    a: "Yes. We support firms in the Dubai International Financial Centre and Abu Dhabi Global Market, working with the DFSA and FSRA rulebooks alongside mainland UAE regulations. If you operate in more than one jurisdiction, we can cover free zone and onshore requirements together.",
   },
   {
     q: "How long does a typical engagement take?",
-    a: "It depends on your starting point and scope. A gap assessment usually takes two to four weeks. Full remediation programmes typically run three to six months depending on the number of findings. Training can be scheduled within days. We clarify timelines during the Understand stage so there are no surprises.",
+    a: "It depends on your starting point and scope. As a guide, allow two to four weeks for a gap assessment and three to six months for a full remediation programme, depending on the number of findings. Ask us about training dates. We confirm timelines when we scope the work, in the Understand stage.",
   },
   {
     q: "What formats do you offer for compliance training?",
@@ -606,18 +623,18 @@ export const differentiators: Differentiator[] = [
     title: "The regulator's perspective",
     text: "Advisory led by a former Central Bank examiner.",
     detail:
-      "One of our leaders spent years as a Central Bank examiner, so we know what supervisors check and where firms usually fall short.",
+      "Our founder is a former Central Bank examiner. We know what supervisors check and where firms often fall short.",
   },
   {
     title: "Practitioner-led execution",
     text: "Senior practitioners do the work themselves.",
-    detail: "The senior consultant you meet is the one who does the work.",
+    detail: "Your engagement is led by the senior consultant you meet.",
   },
   {
-    title: "Deep UAE & GCC experience",
+    title: "UAE and GCC experience",
     text: "Across mainland, free zones, DIFC and ADGM.",
     detail:
-      "We work across UAE mainland, commercial free zones including SPC, DIFC and ADGM, and we know where supervisors in each read the same rules differently.",
+      "We work across UAE mainland, commercial free zones including SPC, DIFC and ADGM, and allow for the differences between their supervisors.",
   },
   {
     title: "Practical, right-sized solutions",
@@ -634,8 +651,7 @@ export const differentiators: Differentiator[] = [
   {
     title: "Independence, Confidentiality & Conflict Management",
     text: "Objective testing with strict confidentiality.",
-    detail:
-      "We have no commercial ties that would soften our findings, and we keep every engagement confidential.",
+    detail: "We report what we find, and we keep every engagement confidential.",
   },
 ];
 
@@ -659,7 +675,7 @@ export const leadership: Leader[] = [
     expertise:
       "Governance, enterprise risk, AML/CFT, sanctions, licensing, remediation and examination readiness across GCC banks, fintechs and exchange houses.",
     credentials: "MBA, CRCMP, CAMS, CGSS, CCE",
-    bio: "A former Central Bank Examiner with more than 18 years spanning regulatory supervision and financial services leadership, Biju helps regulated institutions turn regulatory requirements into practical business solutions. His expertise covers governance, enterprise risk management, compliance, AML/CFT, sanctions, financial crime risk, licensing, regulatory remediation, examination readiness and internal controls. Drawing on GCC experience across banks, fintechs, payment institutions and exchange houses, he advises Boards and Senior Management on compliance strategy and regulatory engagement and is recognised for turning around challenged compliance environments.",
+    bio: "Biju is a former Central Bank Examiner with more than 18 years in regulatory supervision and financial services leadership. He helps regulated institutions turn regulatory requirements into practical business solutions. His work covers governance, enterprise risk management, compliance, AML/CFT, sanctions, financial crime risk, licensing, regulatory remediation, examination readiness and internal controls. With GCC experience across banks, fintechs, payment institutions and exchange houses, he advises Boards and Senior Management on compliance strategy and regulatory engagement, and is recognised for turning around challenged compliance environments.",
   },
   {
     name: "Jayaram K. R.",
@@ -668,7 +684,7 @@ export const leadership: Leader[] = [
     expertise:
       "Business process re-engineering, regulatory turnarounds, AML/CFT and data analytics across UAE and Indian financial sectors.",
     credentials: "MBA, PG Diploma in Data Science (IIIT-B), ICA Diploma in GRC, CAMS, Web3",
-    bio: "A results-oriented banking and finance professional with two decades of experience driving growth and operational excellence across financial sectors in the UAE and India. Jayaram brings strengths in business process re-engineering, strategic planning, regulatory turnarounds, regulatory compliance and AML/CFT, combined with business analytics and data-driven decision making. He has a proven record of enhancing revenue, streamlining operations and fostering expansion in both traditional and start-up ecosystems, and is committed to using analytics to drive innovation and support underbanked communities.",
+    bio: "Jayaram has two decades of experience in banking and finance across the UAE and India, in both established and start-up businesses. His strengths are business process re-engineering, strategic planning, regulatory turnarounds, regulatory compliance and AML/CFT, supported by business analytics and data-driven decisions. He has a record of growing revenue, streamlining operations and supporting expansion, and wants to use analytics to help underbanked communities.",
   },
   {
     name: "Chaudhry Zayed",
@@ -677,7 +693,7 @@ export const leadership: Leader[] = [
     expertise:
       "Financial audits, contract and project assurance, governance, risk and compliance, and data-driven internal controls.",
     credentials: "FCCA (Fellow, ACCA), CIA",
-    bio: "A Chartered Accountant and Certified Internal Auditor with over 15 years of experience across financial services, real estate, retail, manufacturing, higher education and government in the GCC. He specialises in financial audits, contract review and assurance, project assurance, and governance, risk and compliance. Combining internal controls expertise with data analytics, he delivers strategic advisory that strengthens governance frameworks, safeguards financial integrity and drives operational efficiency — serving as a trusted advisor to boards and leadership.",
+    bio: "A Chartered Accountant and Certified Internal Auditor with over 15 years of experience across financial services, real estate, retail, manufacturing, higher education and government in the GCC. He specialises in financial audits, contract review and assurance, project assurance, and governance, risk and compliance. He combines internal controls with data analytics to advise boards and leadership on governance, financial integrity and efficient operations.",
   },
   {
     name: "Viju C. A.",
@@ -686,7 +702,7 @@ export const leadership: Leader[] = [
     expertise:
       "AML/CFT frameworks for FIs and DNFBPs: CDD/EDD, transaction monitoring, sanctions screening and proliferation financing risk.",
     credentials: "CRCMP",
-    bio: "A Certified Risk and Compliance Management Professional with over 18 years in financial services, exchange house operations, strategic management and regulatory compliance. Viju specialises in strengthening AML/CFT frameworks across FIs and DNFBPs, with deep expertise in risk-based compliance, CDD/EDD, KYC, transaction monitoring, sanctions screening, suspicious transaction reporting and proliferation financing risk. Well-versed in UAE Central Bank and Ministry of Economy requirements, Viju has developed policies, risk assessments and internal controls, managed regulatory audits, and brings practical knowledge of cross-border payments, correspondent banking and FX.",
+    bio: "A Certified Risk and Compliance Management Professional with over 18 years in financial services, exchange house operations, strategic management and regulatory compliance. Viju specialises in strengthening AML/CFT frameworks across FIs and DNFBPs, including risk-based compliance, CDD/EDD, KYC, transaction monitoring, sanctions screening, suspicious transaction reporting and proliferation financing risk. Well-versed in UAE Central Bank and Ministry of Economy requirements, Viju has developed policies, risk assessments and internal controls, managed regulatory audits, and brings practical knowledge of cross-border payments, correspondent banking and FX.",
   },
 ];
 
@@ -696,12 +712,12 @@ export const associates: Associate[] = [
   {
     name: "Aslesha A.",
     title: "Senior Associate",
-    bio: "Combines AML compliance, data analytics and technology to strengthen advisory, risk management and Compliance-as-a-Service delivery for FIs and DNFBPs.",
+    bio: "Uses AML compliance, data analytics and technology in advisory, risk management and Compliance-as-a-Service work for FIs and DNFBPs.",
   },
   {
     name: "Reeja Abraham",
     title: "Senior Associate",
-    bio: "AML/CFT/CPF consulting specialist (BBA, Master of Journalism & Communication) who turns regulatory detail into clear, practical client execution.",
+    bio: "AML/CFT/CPF consulting specialist (BBA, Master of Journalism & Communication) who turns regulatory detail into clear steps clients can act on.",
   },
   {
     name: "Anju Francis",
@@ -831,7 +847,7 @@ export const briefings: Briefing[] = [
     points: [
       "Inherent risk: customers, products, channels, geography",
       "Control effectiveness scoring and documented residual risk",
-      "Keeping the assessment alive: triggers, refresh cycles and board sign-off",
+      "Keeping the assessment current: triggers, refresh cycles and board sign-off",
     ],
   },
   {
@@ -975,7 +991,7 @@ export const engagementShowcase: EngagementShowcase[] = [
     modules: [
       "Turning findings into a milestone-based action plan",
       "Ownership, deadlines and evidence for each finding",
-      "Closure reporting your supervisor will accept",
+      "Closure reporting to send your supervisor",
     ],
   },
   {

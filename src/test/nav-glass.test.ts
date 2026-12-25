@@ -8,8 +8,9 @@ const css = readFileSync(path.join(ROOT, "src/styles.css"), "utf8");
 const percent = (name: string) =>
   Number(new RegExp(`--${name}:\\s*([\\d.]+)%`).exec(css)?.[1]) / 100;
 
-/** Halfway between brand #2e368e and brand-deep #1d2366, as --glass-color mixes them. */
-const GLASS = [0x25, 0x2c, 0x7a];
+/** --secondary #f3f4fa, the glass, and --brand #2e368e, the labels and the drop. */
+const GLASS = [0xf3, 0xf4, 0xfa];
+const BRAND = [0x2e, 0x36, 0x8e];
 const luminance = (rgb: number[]) => {
   const [r, g, b] = rgb.map((v) => {
     const c = v / 255;
@@ -19,17 +20,20 @@ const luminance = (rgb: number[]) => {
 };
 
 describe("navbar glass", () => {
-  it("keeps white labels at 4.5:1 over a white page, on the bar and on the drop", () => {
-    const [tint, dim, drop] = [percent("glass-tint"), percent("glass-dim"), percent("glass-drop")];
-    const bar = GLASS.map((v) => v * tint + 255 * dim * (1 - tint));
-    const onDrop = bar.map((v) => v * (1 - drop) + 255 * drop);
-    expect(1.05 / (luminance(bar) + 0.05)).toBeGreaterThanOrEqual(4.5);
-    expect(1.05 / (luminance(onDrop) + 0.05)).toBeGreaterThanOrEqual(4.5);
+  it("keeps indigo labels at 4.5:1 over the darkest and lightest page, on the bar and on the drop", () => {
+    const [tint, drop] = [percent("glass-tint"), percent("glass-drop")];
+    const text = luminance(BRAND) + 0.05;
+    for (const behind of [0, 255]) {
+      const bar = GLASS.map((v) => v * tint + behind * (1 - tint));
+      const onDrop = bar.map((v, i) => v * (1 - drop) + BRAND[i]! * drop);
+      expect((luminance(bar) + 0.05) / text).toBeGreaterThanOrEqual(4.5);
+      expect((luminance(onDrop) + 0.05) / text).toBeGreaterThanOrEqual(4.5);
+    }
   });
 
   it("is solid by default, and clear only where the browser can blur and the visitor allows it", () => {
     const base = /\n {2}\.nav-glass \{([^}]*)\}/.exec(css)?.[1];
-    expect(base).toContain("background-color: var(--brand-deep)");
+    expect(base).toContain("background-color: var(--secondary)");
     expect(css).toMatch(
       /@supports \(backdrop-filter: blur\(1px\)\)[^{]*\{\s*@media not \(prefers-reduced-transparency: reduce\)/,
     );

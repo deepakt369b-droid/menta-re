@@ -19,7 +19,7 @@ export function renderErrorPage(): string {
   <body>
     <div class="card">
       <h1>This page didn't load</h1>
-      <p>This page did not load. Refresh the page, or go back to the home page. If it still fails, email info@mentamark.com.</p>
+      <p>Refresh the page, or go back to the home page. If it still fails, email info@mentamark.com.</p>
       <div class="actions">
         <button class="primary" onclick="location.reload()">Try again</button>
         <a class="secondary" href="/">Go home</a>

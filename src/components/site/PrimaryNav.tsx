@@ -70,7 +70,7 @@ export function PrimaryNav({ pathname }: { pathname: string }) {
           key={item.label}
           {...navLinkProps(item)}
           data-current={isCurrent(item, pathname) ? "" : undefined}
-          className="nav-link relative flex w-[4.75rem] flex-col items-center justify-center text-xs/4 font-medium whitespace-nowrap text-white xl:w-24"
+          className="nav-link relative flex w-[4.75rem] flex-col items-center justify-center text-xs/4 font-medium whitespace-nowrap text-brand xl:w-24"
         >
           <NavIcon name={item.icon} canTurn={canTurn} />
           {item.label}

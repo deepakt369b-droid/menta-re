@@ -34,6 +34,14 @@ describe("image manifest", () => {
     }
   });
 
+  it("links a tab icon and a phone icon cut from the client's logo", () => {
+    const head = readFileSync(path.join(ROOT, "src/routes/__root.tsx"), "utf8");
+    for (const icon of ["favicon.svg", "apple-touch-icon.png"]) {
+      expect(head).toContain(`"/${icon}"`);
+      expect(existsSync(path.join(ROOT, "public", icon))).toBe(true);
+    }
+  });
+
   it("references nothing in the placeholders folder", () => {
     expect([...referenced].filter((url) => url.includes("/placeholders/"))).toEqual([]);
   });

@@ -22,9 +22,9 @@ export const Route = createFileRoute("/services/$slug")({
         meta: [{ title: "Service unavailable" }, { name: "robots", content: "noindex" }],
       };
     return {
-      meta: pageMeta(`${s.title} — Méntämark Global Consulting UAE`, s.plainSummary.slice(0, 160), {
+      meta: pageMeta(`${s.title} | Méntämark`, s.metaDescription, {
         image: `${SITE_URL}/images/og/og-services.jpg`,
-        imageAlt: `${s.title} — Méntämark Global Consulting`,
+        imageAlt: `${s.title}, Méntämark Global Consulting`,
       }),
       links: [
         {

@@ -5,7 +5,7 @@ import type { InquiryInput } from "@/lib/validation";
 export type EnquiryResult = { ok: true } | { ok: false; error: string };
 
 export const RECEIVED_MESSAGE =
-  "Your enquiry has been received. Our senior advisory team will review your scope and follow up directly.";
+  "We have received your enquiry. Our senior advisory team will review it and contact you directly.";
 
 const UNREACHABLE = "Your enquiry was not sent. Please use the email or phone number below.";
 

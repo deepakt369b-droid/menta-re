@@ -4,7 +4,7 @@ import { useRef } from "react";
 import { InsightsMasonry } from "@/components/insights/InsightsMasonry";
 import { PageCta } from "@/components/site/PageCta";
 import { PageHero } from "@/components/site/PageHero";
-import { SITE_URL, company } from "@/lib/content";
+import { SITE_URL } from "@/lib/content";
 import { useScrollMotion } from "@/lib/motion";
 import { listPublishedPosts } from "@/lib/public.functions";
 import { pageMeta } from "@/lib/seo";
@@ -28,7 +28,7 @@ export const Route = createFileRoute("/insights/")({
       "UAE regulatory briefings on AML/CFT, goAML reporting, sanctions screening and CBUAE or DFSA inspection readiness. Read the practice notes.",
       {
         image: `${SITE_URL}/images/og/og-insights.jpg`,
-        imageAlt: "Regulatory Briefings & Practice Notes — Méntämark",
+        imageAlt: "Regulatory Briefings & Practice Notes, Méntämark",
       },
     ),
     links: [{ rel: "canonical", href: `${SITE_URL}/insights` }],
@@ -53,8 +53,7 @@ function InsightsPage() {
         title="Need a briefing for your board or compliance committee?"
         action="Request a bespoke regulatory briefing"
       >
-        Our senior practitioners deliver private regulatory updates in Dubai, Abu Dhabi and online (
-        {company.coverage}).
+        Our senior practitioners give private regulatory briefings in Dubai, Abu Dhabi and online.
       </PageCta>
     </div>
   );

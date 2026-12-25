@@ -40,8 +40,13 @@ const contrast = (a: string, b: string) => {
 const ALLOWED = new Set(["#b42318", "#912018", "#fef3f2", "#25d366", "#1faf5a"]);
 /** 3D materials, which are not UI colours. */
 const SKIP_FILES = ["components/site/MentamarkGlobe.tsx"];
-/** Standalone HTML or meta tags that cannot read CSS variables: palette hex only. */
-const PALETTE_HEX_OK = ["lib/error-page.ts", "routes/__root.tsx"];
+/** Files that cannot read CSS variables: palette hex only. */
+const PALETTE_HEX_OK = [
+  "lib/error-page.ts",
+  "routes/__root.tsx",
+  // Generated from the client's logo file.
+  "components/site/logoPaths.ts",
+];
 const NON_PUBLIC = /(^|\/)(_authenticated|admin|ui|test|api)(\/|\.)|routes\/auth|\.test\./;
 
 function publicSources(dir = SRC): string[] {
